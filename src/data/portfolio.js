@@ -303,24 +303,25 @@ export const openSource = {
       status: 'Merged',
       statusColor: 'success',
     },
-    {
-      project: 'Metasploit Framework',
-      description:
-        'Open-source contribution to the Metasploit Framework — a widely-used security research project.',
-      pr: 'Pull Request #21743',
-      url: 'https://github.com/rapid7/metasploit-framework/pull/21743',
-      status: 'Under Review',
-      statusColor: 'pending',
-    },
-    {
-      project: 'Django Oscar',
-      description:
-        'Open-source contribution to the Django Oscar ',
-      pr: 'Pull Request #4643',
-      url: 'https://github.com/django-oscar/django-oscar/pull/4643',
-      status: 'Under Review',
-      statusColor: 'pending',
-    },
+    // {
+    //   project: 'Metasploit Framework',
+    //   description:
+    //     'Open-source contribution to the Metasploit Framework — a widely-used security research project.',
+    //   pr: 'Pull Request #21743',
+    //   url: 'https://github.com/rapid7/metasploit-framework/pull/21743',
+    //   status: 'Under Review',
+    //   statusColor: 'pending',
+    // },
+    { project: 'Metasploit Framework', description: 'Contributed to the Metasploit Framework by fixing outdated Slack invitation links across the project documentation. Replaced expired and non-canonical Slack URLs with the official metasploit.com/slack redirect, improving documentation reliability and making it easier for developers and community members to join the Metasploit community.', pr: 'Pull Request #22019', url: 'https://github.com/rapid7/metasploit-framework/pull/22019', status: 'Merged', statusColor: 'success', },
+    // {
+    //   project: 'Django Oscar',
+    //   description:
+    //     'Open-source contribution to the Django Oscar ',
+    //   pr: 'Pull Request #4643',
+    //   url: 'https://github.com/django-oscar/django-oscar/pull/4643',
+    //   status: 'Under Review',
+    //   statusColor: 'pending',
+    // },
 
   ],
 };
