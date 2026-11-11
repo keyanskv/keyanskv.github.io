@@ -36,9 +36,9 @@ function ProjectCard({ project, large = false }) {
       )}
 
       {/* Tech stack */}
-      <div className="tags">
-        {project.tech.map(t => (
-          <span key={t} className="badge">{t}</span>
+      <div className="project-tech">
+        {(project.tech ?? []).map((item) => (
+          <span key={item}>{item}</span>
         ))}
       </div>
 
@@ -51,8 +51,8 @@ function ProjectCard({ project, large = false }) {
           rel="noopener noreferrer"
           aria-label={`View ${project.name} on GitHub`}
         >
-                  <GithubIcon size={14} />
-          GitHub
+          <GithubIcon size={14} />
+          View Source
         </a>
         {project.demoUrl && (
           <a
@@ -80,7 +80,10 @@ export default function Projects() {
         <p className="section-label reveal">Portfolio</p>
         <h2 id="projects-heading" className="section-title reveal">Featured Projects</h2>
         <p className="section-desc reveal">
-          A selection of projects I&apos;ve built while learning and exploring different technologies.
+          Explore my software development projects, including Python applications,
+          machine learning experiments, Linux automation with Ansible, and
+          explorations of quantum computing. Each project highlights practical
+          problem-solving and hands-on experience with modern technologies.
         </p>
 
         {/* Featured */}

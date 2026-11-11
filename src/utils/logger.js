@@ -75,7 +75,7 @@ async function getPublicIP() {
       } finally {
         clearTimeout(timeout);
       }
-    } catch (error) {
+    } catch {
       console.warn("IP service unavailable:", url);
     }
   }

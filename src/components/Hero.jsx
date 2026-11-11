@@ -49,7 +49,7 @@ function ProfileCard() {
       <div className="profile-card__inner">
         <img
           src={personal.profilePhoto}
-          alt="Keyan — profile photo"
+          alt="Portrait of Keyan, software developer and cybersecurity researcher"
           className="profile-card__img"
           loading="eager"
         />
@@ -83,8 +83,9 @@ export default function Hero() {
               {personal.statusBadge}
             </div>
 
-            <h1 className="hero__heading">Hi, I&apos;m Keyan 👋</h1>
-
+            <h1 className="hero__heading">
+              Hi, I&apos;m Keyan — Software Developer &amp; Cybersecurity Researcher
+            </h1>
             <p className="hero__subheading">{personal.tagline}</p>
 
             <p className="hero__desc">{personal.heroDescription}</p>

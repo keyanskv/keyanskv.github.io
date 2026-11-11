@@ -8,75 +8,144 @@ export const personal = {
   emailPrimary: 'keyanskv@gmail.com',
   emailSecondary: 'keyanskv@protonmail.com',
   bugcrowdUrl: 'https://bugcrowd.com/h/Keyans',
-  tryhackmeUrl: 'https://tryhackme.com/badges',
-  tagline: 'Software Developer • Linux & DevOps Learner • Cybersecurity Researcher',
+
+  tryhackmeUrl: 'https://tryhackme.com/p/Mr.keyan?tab=badges',
+
+  tagline: 'Software Developer | Linux, DevOps & Cybersecurity',
+
   heroDescription:
-    'I build practical software, automate Linux environments, explore cybersecurity through responsible vulnerability research, and experiment with AI and emerging technologies.',
+    'I am a software developer and technology enthusiast interested in building practical applications, automating Linux systems, managing networks, and exploring cybersecurity through responsible vulnerability research. I also work on machine learning experiments, open-source contributions, and emerging technologies.',
+
   statusBadge: 'Currently learning • Building • Contributing to Open Source',
+
   profilePhoto: '/profile.jpg',
-  resumeUrl: '/keyanskv.pdf', // drop your resume PDF into public/resume.pdf
+  resumeUrl: '/keyanskv.pdf',
 };
 
 export const about = {
   paragraphs: [
-    "I'm Keyan, a technology learner and developer interested in software development, Linux, DevOps, networking, cybersecurity and AI.",
-    'My learning approach is strongly hands-on. I enjoy building applications, configuring Linux environments, experimenting with automation, troubleshooting systems and exploring security through responsible vulnerability research.',
-    "I've worked with technologies including React, Flutter, Python, Flask, Linux, Docker, Ansible, networking tools and machine-learning technologies.",
-    'I also contribute to open-source projects and continuously improve my skills by building projects and solving real technical problems.',
+    "I'm Keyan, a software developer with interests in Linux system administration, DevOps, networking, cybersecurity, and artificial intelligence.",
+
+    'I enjoy learning through hands-on projects, building applications, configuring Linux environments, automating system administration tasks, troubleshooting networks, and exploring responsible vulnerability research.',
+
+    'My technical experience includes frontend development with React and JavaScript, mobile application development with Flutter and Dart, backend development with Python and Flask, and Linux automation using Bash, Docker, and Ansible.',
+
+    'I also explore machine learning with TensorFlow, Keras, and OpenCV, experiment with quantum computing concepts, and contribute to open-source projects. I continuously develop my skills by building practical projects and collaborating with developer communities.',
   ],
+
   interests: [
-    'Building software',
-    'Linux and system administration',
-    'Automation',
-    'Networking',
-    'Cybersecurity research',
-    'Open-source contribution',
-    'AI experimentation',
-    'Learning emerging technologies',
-    'Quantum computing / quantum algorithms',
+    'Software and application development',
+    'Linux system administration',
+    'DevOps and infrastructure automation',
+    'Computer networking and troubleshooting',
+    'Cybersecurity and responsible vulnerability research',
+    'Open-source software contributions',
+    'Artificial intelligence and machine learning',
+    'Quantum computing and algorithms',
+    'Emerging technologies',
   ],
 };
 
+
 export const skills = [
   {
-    category: 'Programming Languages',
+    category: 'Programming Languages & Scripting',
     icon: 'Code2',
-    items: ['Python', 'JavaScript', 'Dart', 'Bash'],
+    items: [
+      'Python Programming',
+      'JavaScript Development',
+      'Dart Programming',
+      'Bash Scripting',
+    ],
   },
   {
-    category: 'Frontend',
+    category: 'Frontend Development',
     icon: 'Layout',
-    items: ['React', 'JavaScript', 'HTML', 'CSS'],
+    items: [
+      'React.js',
+      'JavaScript ES6+',
+      'HTML5',
+      'CSS3',
+      'Responsive Web Design',
+      'Frontend UI Development',
+    ],
   },
   {
-    category: 'Mobile Development',
+    category: 'Mobile App Development',
     icon: 'Smartphone',
-    items: ['Flutter', 'Dart', 'Riverpod'],
+    items: [
+      'Flutter App Development',
+      'Dart',
+      'Riverpod State Management',
+      'Cross-Platform Mobile Development',
+      'Android App Development',
+    ],
   },
   {
-    category: 'Backend',
+    category: 'Backend Development & APIs',
     icon: 'Server',
-    items: ['Flask', 'REST APIs', 'SQLite', 'Python'],
+    items: [
+      'Python Backend Development',
+      'Flask Framework',
+      'RESTful API Development',
+      'SQLite Database',
+      'Backend Integration',
+      'API Testing',
+    ],
   },
   {
-    category: 'Linux & DevOps',
+    category: 'Linux System Administration & DevOps',
     icon: 'Terminal',
-    items: ['Ubuntu', 'Linux CLI', 'Bash', 'Nginx', 'Docker', 'Ansible', 'Git'],
+    items: [
+      'Ubuntu Linux',
+      'Linux System Administration',
+      'Linux Command Line',
+      'Bash Automation',
+      'Nginx Web Server',
+      'Docker Containerization',
+      'Ansible Automation',
+      'Git Version Control',
+    ],
   },
   {
-    category: 'Networking',
+    category: 'Computer Networking & Infrastructure',
     icon: 'Network',
-    items: ['TCP/IP', 'DNS', 'Nmap', 'Cisco Packet Tracer', 'Network troubleshooting', 'RJ45 / basic physical networking'],
+    items: [
+      'TCP/IP Networking',
+      'DNS Configuration',
+      'Network Troubleshooting',
+      'Network Scanning with Nmap',
+      'Cisco Packet Tracer',
+      'Ethernet & RJ45 Cabling',
+      'Network Infrastructure Fundamentals',
+    ],
   },
   {
-    category: 'Cybersecurity',
+    category: 'Cybersecurity & Vulnerability Research',
     icon: 'Shield',
-    items: ['Web Security', 'Vulnerability Research', 'VDP Research', 'Nmap', 'Linux security', 'Security testing'],
+    items: [
+      'Web Application Security',
+      'Vulnerability Research',
+      'Vulnerability Disclosure Programs (VDP)',
+      'Security Testing',
+      'Linux Security',
+      'Network Security Assessment',
+      'Nmap Security Scanning',
+    ],
   },
   {
-    category: 'AI / Research',
+    category: 'Artificial Intelligence & Machine Learning',
     icon: 'Brain',
-    items: ['TensorFlow', 'Keras', 'TensorFlow Lite', 'OpenCV', 'Qiskit', 'Offline AI experimentation'],
+    items: [
+      'TensorFlow',
+      'Keras',
+      'TensorFlow Lite',
+      'OpenCV Computer Vision',
+      'AI Model Development',
+      'Offline AI & Edge AI',
+      'Quantum Computing with Qiskit',
+      'AI Research & Experimentation',
+    ],
   },
 ];
 
@@ -86,11 +155,11 @@ export const experience = [
     period: 'Feb 2025 – May 2025',
     duration: '~4 months',
     highlights: [
-      'Worked on an E-commerce ERP project.',
-      'Developed frontend functionality using React.',
-      'Used JavaScript and CSS throughout the project.',
-      'Integrated APIs to connect frontend with backend services.',
-      'Gained practical experience in frontend development and application workflows.',
+      'Worked on frontend development for an E-commerce ERP application.',
+      'Developed user interface functionality using React and JavaScript.',
+      'Implemented responsive styling and interface components using CSS.',
+      'Integrated REST APIs to connect frontend components with backend services.',
+      'Gained practical experience with application workflows and frontend development.',
     ],
     tech: ['React', 'JavaScript', 'CSS', 'REST APIs'],
   },
@@ -99,10 +168,11 @@ export const experience = [
     period: 'Aug 2025 – May 2026',
     duration: '~10 months',
     highlights: [
-      'Managed network infrastructure including routers and switches.',
-      'Troubleshot network issues and improved connectivity stability.',
-      'Configured IP addressing and network setups.',
-      'Assisted in securing internal network systems.',
+      'Worked with network infrastructure involving routers and switches.',
+      'Troubleshot network connectivity and infrastructure issues.',
+      'Configured IP addressing and assisted with network setup and maintenance.',
+      'Supported internal network security and infrastructure troubleshooting.',
+      'Worked with firewall configuration, operating system installation, CCTV, and printer and file sharing.',
     ],
     tech: ["Switches", "Firewall", "Advanced troubleshooting", "Router", "Os-Installation", "CCTV", "Printer Sharing, File Sharing"],
   },
@@ -113,17 +183,15 @@ export const projects = [
   {
     name: 'Pneumonia Detection',
     description:
-      'A deep-learning project that detects pneumonia from chest X-ray images by classifying them into Normal and Pneumonia categories using a Convolutional Neural Network (CNN).',
-    tech: ['Python', 'TensorFlow', 'Keras', 'CNN', 'NumPy', 'Pandas', 'OpenCV', 'Scikit-learn', 'Flask'],
-    features: [
-      'Chest X-ray image classification',
-      'Pneumonia vs Normal detection',
-      'Convolutional Neural Network',
-      'Deep learning model training',
-      'Image preprocessing',
-      'Model evaluation',
-      'Flask deployment',
-    ],
+      'A Python-based deep learning project that analyzes chest X-ray images to classify them as Normal or Pneumonia using a Convolutional Neural Network (CNN). The project explores medical image preprocessing, model training, evaluation, and deployment through Flask using TensorFlow and Keras.', features: [
+        'Chest X-ray image classification',
+        'Pneumonia vs Normal detection',
+        'Convolutional Neural Network',
+        'Deep learning model training',
+        'Image preprocessing',
+        'Model evaluation',
+        'Flask deployment',
+      ],
     githubUrl: 'https://github.com/keyanskv/pneumonia_dectection',
     demoUrl: null,
     icon: 'ScanSearch',
@@ -133,7 +201,7 @@ export const projects = [
   {
     name: 'Quantum Computing Algorithms',
     description:
-      'A learning-focused quantum computing project exploring fundamental quantum concepts and implementing algorithms related to entanglement, superposition and quantum teleportation.',
+      'A Python-based quantum computing project exploring fundamental concepts such as quantum superposition, entanglement, and quantum teleportation. It includes hands-on implementations and experiments designed to understand quantum algorithms and computational principles.',
     tech: ['Python', 'Quantum Computing'],
     features: [
       'Quantum computing fundamentals',
@@ -152,7 +220,7 @@ export const projects = [
   {
     name: 'Ansible Debian Playbook',
     description:
-      'An Ansible automation project focused on creating reusable playbooks for automating and managing Debian-based Linux systems.',
+      'A Linux infrastructure automation project using Ansible and YAML to manage and configure Debian-based systems. It explores reusable playbooks, automated system administration, and repeatable Linux configuration workflows.',
     tech: ['Ansible', 'YAML', 'Linux', 'Debian'],
     features: [
       'Linux system automation',
@@ -312,8 +380,15 @@ export const openSource = {
     //   status: 'Under Review',
     //   statusColor: 'pending',
     // },
-    { project: 'Metasploit Framework', description: 'Contributed to the Metasploit Framework by fixing outdated Slack invitation links across the project documentation. Replaced expired and non-canonical Slack URLs with the official metasploit.com/slack redirect, improving documentation reliability and making it easier for developers and community members to join the Metasploit community.', pr: 'Pull Request #22019', url: 'https://github.com/rapid7/metasploit-framework/pull/22019', status: 'Merged', statusColor: 'success', },
-    // {
+    {
+      project: 'Metasploit Framework',
+      description:
+        'Contributed to the Metasploit Framework by updating outdated Slack invitation links in project documentation. The merged change replaced expired and non-canonical URLs with the official Slack redirect, improving the reliability of community documentation.',
+      pr: 'Pull Request #22019',
+      url: 'https://github.com/rapid7/metasploit-framework/pull/22019',
+      status: 'Merged',
+      statusColor: 'success',
+    },    // {
     //   project: 'Django Oscar',
     //   description:
     //     'Open-source contribution to the Django Oscar ',

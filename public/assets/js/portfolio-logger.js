@@ -2,6 +2,22 @@
 export const LOG_ENDPOINT =
   'https://script.google.com/macros/s/AKfycbwQElR9qmo-9L0xT2ihBdLGyQQ7Eu5QIu2FxRBb-ZCRMMmXiOtO0bzEVpNESauhtjEcSw/exec';
 
+
+function getOrCreate(key, storage) {
+  try {
+    let id = storage.getItem(key);
+
+    if (!id) {
+      id = crypto.randomUUID();
+      storage.setItem(key, id);
+    }
+
+    return id;
+  } catch {
+    return crypto.randomUUID();
+  }
+}
+
 function getOperatingSystem() {
   const ua = navigator.userAgent || '';
 
