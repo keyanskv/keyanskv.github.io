@@ -1,0 +1,191 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
+const DIST_DIR = path.resolve(process.cwd(), 'dist');
+const BLOG_POSTS_FILE = path.resolve(process.cwd(), 'src/data/blogPosts.json');
+const BASE_URL = 'https://keyanskv.github.io';
+
+export function generateStaticHtmlPages() {
+  console.log('Generating static HTML pages for GitHub Pages direct routing...');
+
+  if (!fs.existsSync(DIST_DIR)) {
+    console.error(`Dist directory does not exist: ${DIST_DIR}`);
+    return;
+  }
+
+  const indexHtmlPath = path.join(DIST_DIR, 'index.html');
+  if (!fs.existsSync(indexHtmlPath)) {
+    console.error(`Root index.html not found in ${DIST_DIR}`);
+    return;
+  }
+
+  const templateHtml = fs.readFileSync(indexHtmlPath, 'utf-8');
+  const posts = JSON.parse(fs.readFileSync(BLOG_POSTS_FILE, 'utf-8'));
+
+  // 1. Generate /dist/blog/index.html
+  const blogDir = path.join(DIST_DIR, 'blog');
+  if (!fs.existsSync(blogDir)) {
+    fs.mkdirSync(blogDir, { recursive: true });
+  }
+
+  let blogIndexHtml = templateHtml;
+  blogIndexHtml = blogIndexHtml.replace(
+    /<title>.*?<\/title>/,
+    '<title>Technical Blog &amp; Publications | Keyan</title>'
+  );
+  blogIndexHtml = blogIndexHtml.replace(
+    /<meta\s+name="description"\s+content=".*?"\s*\/>/s,
+    '<meta name="description" content="Explore Keyan\'s technical publications on Linux system administration, DevOps pipelines, Docker containers, networking, cybersecurity, and software development." />'
+  );
+  blogIndexHtml = blogIndexHtml.replace(
+    /<link\s+rel="canonical"\s+href=".*?"\s*\/>/,
+    `<link rel="canonical" href="${BASE_URL}/blog/" />`
+  );
+  // Replace OG tags
+  blogIndexHtml = blogIndexHtml.replace(
+    /<meta\s+property="og:title"\s+content=".*?"\s*\/>/,
+    '<meta property="og:title" content="Technical Blog &amp; Articles | Keyan" />'
+  );
+  blogIndexHtml = blogIndexHtml.replace(
+    /<meta\s+property="og:description"\s+content=".*?"\s*\/>/,
+    '<meta property="og:description" content="Explore Keyan\'s technical publications on Linux, DevOps, networking, cybersecurity and software development." />'
+  );
+  blogIndexHtml = blogIndexHtml.replace(
+    /<meta\s+property="og:url"\s+content=".*?"\s*\/>/,
+    `<meta property="og:url" content="${BASE_URL}/blog/" />`
+  );
+
+  fs.writeFileSync(path.join(blogDir, 'index.html'), blogIndexHtml, 'utf-8');
+  console.log('Generated: dist/blog/index.html');
+
+  // 2. Generate /dist/blog/:slug/index.html for every post
+  for (const post of posts) {
+    const postDir = path.join(blogDir, post.slug);
+    if (!fs.existsSync(postDir)) {
+      fs.mkdirSync(postDir, { recursive: true });
+    }
+
+    let postHtml = templateHtml;
+    const postUrl = `${BASE_URL}/blog/${post.slug}/`;
+
+    // Title & Description
+    postHtml = postHtml.replace(
+      /<title>.*?<\/title>/,
+      `<title>${escapeHtml(post.title)} | Keyan's Blog</title>`
+    );
+    postHtml = postHtml.replace(
+      /<meta\s+name="description"\s+content=".*?"\s*\/>/s,
+      `<meta name="description" content="${escapeHtml(post.description)}" />`
+    );
+    postHtml = postHtml.replace(
+      /<link\s+rel="canonical"\s+href=".*?"\s*\/>/,
+      `<link rel="canonical" href="${postUrl}" />`
+    );
+
+    // OpenGraph
+    postHtml = postHtml.replace(
+      /<meta\s+property="og:type"\s+content=".*?"\s*\/>/,
+      '<meta property="og:type" content="article" />'
+    );
+    postHtml = postHtml.replace(
+      /<meta\s+property="og:title"\s+content=".*?"\s*\/>/,
+      `<meta property="og:title" content="${escapeHtml(post.title)}" />`
+    );
+    postHtml = postHtml.replace(
+      /<meta\s+property="og:description"\s+content=".*?"\s*\/>/,
+      `<meta property="og:description" content="${escapeHtml(post.description)}" />`
+    );
+    postHtml = postHtml.replace(
+      /<meta\s+property="og:url"\s+content=".*?"\s*\/>/,
+      `<meta property="og:url" content="${postUrl}" />`
+    );
+
+    // Twitter
+    postHtml = postHtml.replace(
+      /<meta\s+name="twitter:title"\s+content=".*?"\s*\/>/,
+      `<meta name="twitter:title" content="${escapeHtml(post.title)}" />`
+    );
+    postHtml = postHtml.replace(
+      /<meta\s+name="twitter:description"\s+content=".*?"\s*\/>/,
+      `<meta name="twitter:description" content="${escapeHtml(post.description)}" />`
+    );
+
+    // Schema.org BlogPosting and BreadcrumbList injection
+    const jsonLd = {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "BlogPosting",
+          "headline": post.title,
+          "description": post.description,
+          "datePublished": post.date,
+          "dateModified": post.updated || post.date,
+          "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": postUrl,
+          },
+          "url": postUrl,
+          "author": {
+            "@type": "Person",
+            "name": post.author || "Keyan",
+            "url": BASE_URL,
+          },
+          "publisher": {
+            "@type": "Person",
+            "name": "Keyan",
+            "url": BASE_URL,
+          },
+          "articleSection": post.category,
+          "keywords": post.tags ? post.tags.join(', ') : '',
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": BASE_URL,
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Blog",
+              "item": `${BASE_URL}/blog/`,
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": post.title,
+              "item": postUrl,
+            },
+          ],
+        },
+      ],
+    };
+
+    const schemaTag = `<script type="application/ld+json">\n${JSON.stringify(jsonLd, null, 2)}\n    </script>\n  </head>`;
+    postHtml = postHtml.replace('</head>', schemaTag);
+
+    fs.writeFileSync(path.join(postDir, 'index.html'), postHtml, 'utf-8');
+    console.log(`Generated: dist/blog/${post.slug}/index.html`);
+  }
+
+  // Also create a 404.html in dist for GitHub Pages fallback
+  fs.writeFileSync(path.join(DIST_DIR, '404.html'), templateHtml, 'utf-8');
+  console.log('Generated: dist/404.html (GitHub Pages SPA fallback)');
+}
+
+function escapeHtml(str) {
+  if (!str) return '';
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+if (process.argv[1] && process.argv[1].endsWith('postbuild-blog.js')) {
+  generateStaticHtmlPages();
+}

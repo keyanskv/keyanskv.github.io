@@ -1,9 +1,8 @@
-
 import { useState, useEffect } from 'react';
 import { GithubIcon } from './BrandIcons';
 import { navLinks, personal } from '../data/portfolio';
 
-export default function Navbar() {
+export default function Navbar({ currentRoute = 'home', onNavigate }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
@@ -16,6 +15,8 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
+    if (currentRoute !== 'home') return;
+
     const sectionIds = navLinks.map(link => link.href.replace('#', ''));
     const observers = [];
 
@@ -35,14 +36,70 @@ export default function Navbar() {
     });
 
     return () => observers.forEach(observer => observer.disconnect());
-  }, []);
+  }, [currentRoute]);
 
   const closeMobileMenu = () => setMobileOpen(false);
 
-  const renderLinks = () =>
-    navLinks.map(link => {
-      const id = link.href.replace('#', '');
-      const isActive = activeSection === id;
+  const handleLinkClick = (e, href) => {
+    closeMobileMenu();
+
+    // If it's the Blog link
+    if (href === '/blog/' || href === '/blog') {
+      e.preventDefault();
+      if (onNavigate) {
+        onNavigate('/blog/');
+      } else {
+        window.history.pushState({}, '', '/blog/');
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      }
+      return;
+    }
+
+    // If it's a section anchor link (#about) but we are on blog page, navigate to /#about
+    if (href.startsWith('#') && currentRoute !== 'home') {
+      e.preventDefault();
+      if (onNavigate) {
+        onNavigate('/');
+        setTimeout(() => {
+          const target = document.querySelector(href);
+          if (target) target.scrollIntoView({ behavior: 'smooth' });
+        }, 100);
+      } else {
+        window.history.pushState({}, '', `/${href}`);
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      }
+    }
+  };
+
+  const handleLogoClick = (e) => {
+    closeMobileMenu();
+    if (currentRoute !== 'home') {
+      e.preventDefault();
+      if (onNavigate) {
+        onNavigate('/');
+      } else {
+        window.history.pushState({}, '', '/');
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      }
+    }
+  };
+
+  const renderLinks = () => {
+    const allLinks = [
+      ...navLinks,
+      { label: 'Blog', href: '/blog/' },
+    ];
+
+    return allLinks.map(link => {
+      const isBlogLink = link.href === '/blog/' || link.href === '/blog';
+      let isActive = false;
+
+      if (isBlogLink) {
+        isActive = currentRoute === 'blog' || currentRoute === 'blog-post';
+      } else if (currentRoute === 'home') {
+        const id = link.href.replace('#', '');
+        isActive = activeSection === id;
+      }
 
       return (
         <a
@@ -50,12 +107,13 @@ export default function Navbar() {
           href={link.href}
           className={`nav-link${isActive ? ' active' : ''}`}
           aria-current={isActive ? 'location' : undefined}
-          onClick={closeMobileMenu}
+          onClick={(e) => handleLinkClick(e, link.href)}
         >
           {link.label}
         </a>
       );
     });
+  };
 
   return (
     <>
@@ -68,7 +126,7 @@ export default function Navbar() {
             className="nav-logo"
             href="#home"
             aria-label="Keyan - Home"
-            onClick={closeMobileMenu}
+            onClick={handleLogoClick}
           >
             {'<'}<span>keyanskv</span>{' />'}
           </a>

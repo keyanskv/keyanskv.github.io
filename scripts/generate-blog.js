@@ -1,0 +1,167 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import matter from 'gray-matter';
+
+const CONTENT_DIR = path.resolve(process.cwd(), 'src/content/blog');
+const OUTPUT_DATA_FILE = path.resolve(process.cwd(), 'src/data/blogPosts.json');
+const PUBLIC_DIR = path.resolve(process.cwd(), 'public');
+const SITEMAP_FILE = path.resolve(PUBLIC_DIR, 'sitemap.xml');
+const BASE_URL = 'https://keyanskv.github.io';
+
+function calculateReadingTime(text) {
+  const wordsPerMinute = 200;
+  const wordCount = text.trim().split(/\s+/).length;
+  const minutes = Math.ceil(wordCount / wordsPerMinute);
+  return `${minutes} min read`;
+}
+
+function extractHeadings(markdown) {
+  const headingRegex = /^(#{2,3})\s+(.+)$/gm;
+  const headings = [];
+  let match;
+
+  while ((match = headingRegex.exec(markdown)) !== null) {
+    const level = match[1].length;
+    const rawText = match[2].trim();
+    // Generate clean anchor slug
+    const id = rawText
+      .toLowerCase()
+      .replace(/[^\w\s-]/g, '')
+      .replace(/\s+/g, '-');
+
+    headings.push({
+      id,
+      text: rawText,
+      level,
+    });
+  }
+
+  return headings;
+}
+
+export function generateBlogData() {
+  console.log('Generating blog metadata from markdown sources...');
+
+  if (!fs.existsSync(CONTENT_DIR)) {
+    console.warn(`Content directory not found at ${CONTENT_DIR}`);
+    return [];
+  }
+
+  const files = fs.readdirSync(CONTENT_DIR).filter((f) => f.endsWith('.md'));
+  const posts = [];
+  const slugs = new Set();
+
+  for (const file of files) {
+    const filePath = path.join(CONTENT_DIR, file);
+    const content = fs.readFileSync(filePath, 'utf-8');
+    const { data: frontmatter, content: markdownBody } = matter(content);
+
+    // Validation checks
+    if (!frontmatter.title || typeof frontmatter.title !== 'string') {
+      throw new Error(`File ${file} is missing a valid 'title' in frontmatter.`);
+    }
+
+    if (!frontmatter.slug || typeof frontmatter.slug !== 'string') {
+      throw new Error(`File ${file} is missing a valid 'slug' in frontmatter.`);
+    }
+
+    if (slugs.has(frontmatter.slug)) {
+      throw new Error(`Duplicate slug detected: '${frontmatter.slug}' in file ${file}`);
+    }
+    slugs.add(frontmatter.slug);
+
+    if (!frontmatter.description || typeof frontmatter.description !== 'string') {
+      throw new Error(`File ${file} is missing a valid 'description' in frontmatter.`);
+    }
+
+    if (!frontmatter.date || isNaN(Date.parse(frontmatter.date))) {
+      throw new Error(`File ${file} has an invalid or missing 'date': ${frontmatter.date}`);
+    }
+
+    // Only process published posts
+    if (frontmatter.published === false) {
+      console.log(`Skipping draft/unpublished post: ${file}`);
+      continue;
+    }
+
+    const readingTime = calculateReadingTime(markdownBody);
+    const headings = extractHeadings(markdownBody);
+
+    posts.push({
+      ...frontmatter,
+      slug: frontmatter.slug,
+      readingTime,
+      headings,
+      content: markdownBody,
+      file,
+    });
+  }
+
+  // Sort posts by date descending (newest first)
+  posts.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+  // Ensure output directory exists
+  const outputDir = path.dirname(OUTPUT_DATA_FILE);
+  if (!fs.existsSync(outputDir)) {
+    fs.mkdirSync(outputDir, { recursive: true });
+  }
+
+  fs.writeFileSync(OUTPUT_DATA_FILE, JSON.stringify(posts, null, 2), 'utf-8');
+  console.log(`Successfully generated ${posts.length} published blog posts -> ${OUTPUT_DATA_FILE}`);
+
+  // Generate / Update Sitemap XML
+  generateSitemap(posts);
+
+  return posts;
+}
+
+function generateSitemap(posts) {
+  console.log('Updating sitemap.xml...');
+  const sitemapEntries = [
+    {
+      loc: `${BASE_URL}/`,
+      changefreq: 'weekly',
+      priority: '1.0',
+    },
+    {
+      loc: `${BASE_URL}/blog/`,
+      changefreq: 'daily',
+      priority: '0.9',
+    },
+    ...posts.map((post) => ({
+      loc: `${BASE_URL}/blog/${post.slug}/`,
+      lastmod: post.updated || post.date,
+      changefreq: 'monthly',
+      priority: '0.8',
+    })),
+  ];
+
+  const xmlLines = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...sitemapEntries.map((entry) => {
+      let item = '  <url>\n';
+      item += `    <loc>${entry.loc}</loc>\n`;
+      if (entry.lastmod) {
+        item += `    <lastmod>${entry.lastmod}</lastmod>\n`;
+      }
+      item += `    <changefreq>${entry.changefreq}</changefreq>\n`;
+      item += `    <priority>${entry.priority}</priority>\n`;
+      item += '  </url>';
+      return item;
+    }),
+    '</urlset>',
+  ];
+
+  if (!fs.existsSync(PUBLIC_DIR)) {
+    fs.mkdirSync(PUBLIC_DIR, { recursive: true });
+  }
+
+  fs.writeFileSync(SITEMAP_FILE, xmlLines.join('\n') + '\n', 'utf-8');
+  console.log(`Updated ${SITEMAP_FILE} with ${sitemapEntries.length} URLs.`);
+}
+
+// Allow direct execution
+if (process.argv[1] && process.argv[1].endsWith('generate-blog.js')) {
+  generateBlogData();
+}

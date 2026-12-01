@@ -4,13 +4,18 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "dev": "node scripts/generate-blog.js && vite",
+    "prebuild": "node scripts/generate-blog.js",
+    "build": "vite build && node scripts/postbuild-blog.js",
     "lint": "eslint .",
     "preview": "vite preview"
   },
   "dependencies": {
+    "dompurify": "^3.5.0",
+    "gray-matter": "^4.0.3",
     "lucide-react": "^1.48.0",
+    "marked": "^18.3.0",
+    "prismjs": "^1.30.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
   },

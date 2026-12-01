@@ -2,6 +2,7 @@ import { Mail, Shield } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from './BrandIcons';
 import { personal } from '../data/portfolio';
 import { useScrollReveal } from '../hooks/useScrollReveal';
+import ContactForm from './contact/ContactForm';
 
 const contacts = [
   {
@@ -71,6 +72,10 @@ export default function Contact() {
                 </a>
               );
             })}
+          </div>
+
+          <div className="reveal contact__form-wrapper">
+            <ContactForm />
           </div>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import About from './components/About';
@@ -11,43 +12,90 @@ import Certifications from './components/Certifications';
 import Learning from './components/Learning';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
-import { useEffect } from 'react';
+import Blog from './pages/Blog';
+import BlogPost from './pages/BlogPost';
 import { logEvent } from './utils/logger';
 
+function parseRoute(path) {
+  const clean = path.replace(/\/+$/, '') || '/';
+  if (clean === '/' || clean === '') {
+    return { page: 'home', slug: null };
+  }
+  if (clean === '/blog') {
+    return { page: 'blog', slug: null };
+  }
+  const match = clean.match(/^\/blog\/([^/]+)$/);
+  if (match) {
+    return { page: 'blog-post', slug: match[1] };
+  }
+  return { page: 'home', slug: null };
+}
+
 export default function App() {
-  // Log a page visit when the app mounts
+  const [currentPath, setCurrentPath] = useState(() => window.location.pathname);
+
   useEffect(() => {
+    // Log a page visit when app mounts
     logEvent("page_view");
+
+    const onPopState = () => {
+      setCurrentPath(window.location.pathname);
+    };
+
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
   }, []);
+
+  const navigate = (toPath) => {
+    if (toPath === window.location.pathname) return;
+    window.history.pushState({}, '', toPath);
+    setCurrentPath(toPath);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  const route = parseRoute(currentPath);
+
   return (
     <>
       {/* Subtle background grid (fixed, decorative) */}
       <div className="bg-grid" aria-hidden="true" />
 
-      <Navbar />
+      <Navbar currentRoute={route.page} onNavigate={navigate} />
 
       <main>
-        <Hero />
-        <div className="section-divider" />
-        <About />
-        <div className="section-divider" />
-        <Skills />
-        <div className="section-divider" />
-        <Experience />
-        <div className="section-divider" />
-        <Projects />
-        <div className="section-divider" />
-        <Security />
-        <div className="section-divider" />
-        <OpenSource />
-        <div className="section-divider" />
-        <Education />
-        <div className="section-divider" />
-        <Certifications />
-        <div className="section-divider" />
-        <Learning />
-        <div className="section-divider" />
-        <Contact />
+        {route.page === 'home' && (
+          <>
+            <Hero />
+            <div className="section-divider" />
+            <About />
+            <div className="section-divider" />
+            <Skills />
+            <div className="section-divider" />
+            <Experience />
+            <div className="section-divider" />
+            <Projects />
+            <div className="section-divider" />
+            <Security />
+            <div className="section-divider" />
+            <OpenSource />
+            <div className="section-divider" />
+            <Education />
+            <div className="section-divider" />
+            <Certifications />
+            <div className="section-divider" />
+            <Learning />
+            <div className="section-divider" />
+            <Contact />
+          </>
+        )}
+
+        {route.page === 'blog' && (
+          <Blog onNavigate={navigate} />
+        )}
+
+        {route.page === 'blog-post' && (
+          <BlogPost slug={route.slug} onNavigate={navigate} />
+        )}
       </main>
 
       <Footer />
