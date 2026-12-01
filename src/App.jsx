@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import About from './components/About';
@@ -12,9 +12,11 @@ import Certifications from './components/Certifications';
 import Learning from './components/Learning';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
-import Blog from './pages/Blog';
-import BlogPost from './pages/BlogPost';
 import { logEvent } from './utils/logger';
+import { updatePageMetadata } from './utils/seo';
+
+const Blog = lazy(() => import('./pages/Blog'));
+const BlogPost = lazy(() => import('./pages/BlogPost'));
 
 function parseRoute(path) {
   const clean = path.replace(/\/+$/, '') || '/';
@@ -55,6 +57,18 @@ export default function App() {
 
   const route = parseRoute(currentPath);
 
+  useEffect(() => {
+    if (route.page === 'home') {
+      updatePageMetadata({
+        title: 'Keyan | Software Developer, Linux, DevOps & Cybersecurity',
+        description:
+          'Portfolio and technical blog of Keyan — software developer building with Python, React, Flutter, Linux automation (Ansible & Docker), networking, and cybersecurity research.',
+        canonical: '/',
+        ogType: 'website',
+      });
+    }
+  }, [route.page]);
+
   return (
     <>
       {/* Subtle background grid (fixed, decorative) */}
@@ -73,7 +87,7 @@ export default function App() {
             <div className="section-divider" />
             <Experience />
             <div className="section-divider" />
-            <Projects />
+            <Projects onNavigate={navigate} />
             <div className="section-divider" />
             <Security />
             <div className="section-divider" />
@@ -83,22 +97,26 @@ export default function App() {
             <div className="section-divider" />
             <Certifications />
             <div className="section-divider" />
-            <Learning />
+            <Learning onNavigate={navigate} />
             <div className="section-divider" />
             <Contact />
           </>
         )}
 
         {route.page === 'blog' && (
-          <Blog onNavigate={navigate} />
+          <Suspense fallback={<div className="blog-page container">Loading articles...</div>}>
+            <Blog onNavigate={navigate} />
+          </Suspense>
         )}
 
         {route.page === 'blog-post' && (
-          <BlogPost slug={route.slug} onNavigate={navigate} />
+          <Suspense fallback={<div className="blog-article-page container">Loading article...</div>}>
+            <BlogPost slug={route.slug} onNavigate={navigate} />
+          </Suspense>
         )}
       </main>
 
-      <Footer />
+      <Footer onNavigate={navigate} />
     </>
   );
 }

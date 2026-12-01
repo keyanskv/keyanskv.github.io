@@ -12,6 +12,24 @@ export default function BlogCard({ post, onNavigate }) {
 
   return (
     <article className="blog-card" aria-labelledby={`post-title-${post.slug}`}>
+      {post.featured_image && (
+        <a
+          href={`/blog/${post.slug}/`}
+          onClick={handleClick}
+          className="blog-card__thumb-link"
+          tabIndex={-1}
+          aria-hidden="true"
+        >
+          <img
+            src={post.featured_image}
+            alt={post.featured_image_alt || post.title}
+            className="blog-card__thumb"
+            loading="lazy"
+            decoding="async"
+          />
+        </a>
+      )}
+
       <div className="blog-card__header">
         <span className="blog-card__category">{post.category}</span>
         {post.featured && <span className="blog-card__badge">Featured</span>}

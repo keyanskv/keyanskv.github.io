@@ -51,7 +51,10 @@ function ProfileCard() {
           src={personal.profilePhoto}
           alt="Portrait of Keyan, software developer and cybersecurity researcher"
           className="profile-card__img"
+          width={780}
+          height={756}
           loading="eager"
+          fetchPriority="high"
         />
       </div>
       <div className="profile-card__badge" aria-hidden="true">

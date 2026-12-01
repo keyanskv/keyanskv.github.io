@@ -1,6 +1,6 @@
 import {
   CheckSquare, QrCode, Package, ListTodo, Database, Lock, Bot, ExternalLink,
-  ScanSearch, ServerCog, Atom
+  ScanSearch, ServerCog, Atom, BookOpen
 } from 'lucide-react';
 import { GithubIcon } from './BrandIcons';
 import { projects } from '../data/portfolio';
@@ -12,8 +12,9 @@ const ICONS = { CheckSquare, QrCode, Package, ListTodo, Database, Lock, Bot, Sca
 const featured = projects.filter(p => p.featured);
 const other = projects.filter(p => !p.featured);
 
-function ProjectCard({ project, large = false }) {
+function ProjectCard({ project, large = false, onNavigate }) {
   const Icon = ICONS[project.icon] ?? Package;
+  const isAnsibleProject = project.name.toLowerCase().includes('ansible');
 
   return (
     <article className="project-card">
@@ -66,12 +67,28 @@ function ProjectCard({ project, large = false }) {
             Demo
           </a>
         )}
+        {isAnsibleProject && (
+          <a
+            className="btn btn-secondary btn-sm"
+            href="/blog/day-01-setup-and-lab/"
+            onClick={(e) => {
+              if (onNavigate) {
+                e.preventDefault();
+                onNavigate('/blog/day-01-setup-and-lab/');
+              }
+            }}
+            aria-label="Read the 7-Day Ansible Challenge blog series"
+          >
+            <BookOpen size={14} />
+            Ansible Guide
+          </a>
+        )}
       </div>
     </article>
   );
 }
 
-export default function Projects() {
+export default function Projects({ onNavigate }) {
   const ref = useScrollReveal();
 
   return (
@@ -90,7 +107,7 @@ export default function Projects() {
         <div className="projects__featured">
           {featured.map((project, i) => (
             <div key={project.name} className="reveal" style={{ transitionDelay: `${i * 80}ms` }}>
-              <ProjectCard project={project} large />
+              <ProjectCard project={project} large onNavigate={onNavigate} />
             </div>
           ))}
         </div>
@@ -100,7 +117,7 @@ export default function Projects() {
         <div className="projects__grid">
           {other.map((project, i) => (
             <div key={project.name} className="reveal" style={{ transitionDelay: `${i * 60}ms` }}>
-              <ProjectCard project={project} />
+              <ProjectCard project={project} onNavigate={onNavigate} />
             </div>
           ))}
         </div>

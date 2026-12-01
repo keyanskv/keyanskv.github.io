@@ -6,7 +6,7 @@ function statusClass(status) {
   return `learning-status learning-status--${status.toLowerCase()}`;
 }
 
-export default function Learning() {
+export default function Learning({ onNavigate }) {
   const ref = useScrollReveal();
 
   return (
@@ -15,7 +15,19 @@ export default function Learning() {
         <p className="section-label reveal">Current Focus</p>
         <h2 id="learning-heading" className="section-title reveal">Currently Learning &amp; Exploring</h2>
         <p className="section-desc reveal">
-          Areas I am actively studying, practising or building projects around right now.
+          Areas I am actively studying, practising or building projects around right now.{' '}
+          <a
+            href="/blog/"
+            onClick={(e) => {
+              if (onNavigate) {
+                e.preventDefault();
+                onNavigate('/blog/');
+              }
+            }}
+            style={{ color: 'var(--accent)', textDecoration: 'underline' }}
+          >
+            Read my technical notes &amp; guides &rarr;
+          </a>
         </p>
 
         <div className="learning__grid">

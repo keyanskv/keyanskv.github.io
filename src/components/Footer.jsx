@@ -1,8 +1,8 @@
-import { Mail } from 'lucide-react';
+import { Mail, BookOpen } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from './BrandIcons';
 import { personal } from '../data/portfolio';
 
-export default function Footer() {
+export default function Footer({ onNavigate }) {
   return (
     <footer className="footer" aria-label="Site footer">
       <div className="container">
@@ -15,8 +15,22 @@ export default function Footer() {
           {/* Tagline */}
           <p className="footer__tagline">Learning • Building • Contributing</p>
 
-          {/* Social icons */}
+          {/* Social & blog links */}
           <div className="footer__social">
+            <a
+              className="footer__social-link"
+              href="/blog/"
+              onClick={(e) => {
+                if (onNavigate) {
+                  e.preventDefault();
+                  onNavigate('/blog/');
+                }
+              }}
+              aria-label="Technical Blog"
+              title="Technical Blog"
+            >
+              <BookOpen size={16} />
+            </a>
             <a
               className="footer__social-link"
               href={personal.githubUrl}

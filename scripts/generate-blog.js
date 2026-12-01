@@ -81,6 +81,12 @@ export function generateBlogData() {
       throw new Error(`File ${file} is missing a valid 'slug' in frontmatter.`);
     }
 
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(frontmatter.slug)) {
+      throw new Error(
+        `File ${file} has an invalid 'slug' ('${frontmatter.slug}'). Use lowercase letters, numbers, and hyphens only.`
+      );
+    }
+
     if (slugs.has(frontmatter.slug)) {
       throw new Error(`Duplicate slug detected: '${frontmatter.slug}' in file ${file}`);
     }
@@ -94,6 +100,36 @@ export function generateBlogData() {
       throw new Error(`File ${file} has an invalid or missing 'date': ${frontmatter.date}`);
     }
 
+    if (frontmatter.updated !== undefined && isNaN(Date.parse(frontmatter.updated))) {
+      throw new Error(`File ${file} has an invalid 'updated' date: ${frontmatter.updated}`);
+    }
+
+    if (frontmatter.category !== undefined && typeof frontmatter.category !== 'string') {
+      throw new Error(`File ${file} has an invalid 'category' (must be a string).`);
+    }
+
+    if (
+      frontmatter.tags !== undefined &&
+      (!Array.isArray(frontmatter.tags) || frontmatter.tags.some((t) => typeof t !== 'string'))
+    ) {
+      throw new Error(`File ${file} has invalid 'tags' (must be an array of strings).`);
+    }
+
+    if (frontmatter.featured_image !== undefined) {
+      if (typeof frontmatter.featured_image !== 'string' || !frontmatter.featured_image.trim()) {
+        throw new Error(`File ${file} has an invalid 'featured_image' (must be a non-empty string).`);
+      }
+      if (
+        !frontmatter.featured_image_alt ||
+        typeof frontmatter.featured_image_alt !== 'string' ||
+        !frontmatter.featured_image_alt.trim()
+      ) {
+        throw new Error(
+          `File ${file} sets 'featured_image' and must also provide 'featured_image_alt' for accessibility and SEO.`
+        );
+      }
+    }
+
     // Only process published posts
     if (frontmatter.published === false) {
       console.log(`Skipping draft/unpublished post: ${file}`);
@@ -105,7 +141,8 @@ export function generateBlogData() {
 
     posts.push({
       ...frontmatter,
-      category: frontmatter.category || 'Uncategorized',
+      category: (frontmatter.category || 'General').trim(),
+      tags: frontmatter.tags || [],
       slug: frontmatter.slug,
       readingTime,
       headings,

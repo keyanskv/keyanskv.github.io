@@ -12,6 +12,7 @@ import 'prismjs/components/prism-json';
 import 'prismjs/components/prism-yaml';
 import 'prismjs/components/prism-docker';
 import { logEvent } from '../utils/logger';
+import { updatePageMetadata } from '../utils/seo';
 
 // Map markdown filenames (e.g. day-02-first-playbook.md) to blog routes
 const mdFileToRoute = new Map(
@@ -80,7 +81,13 @@ export default function BlogPost({ slug, onNavigate }) {
 
   useEffect(() => {
     if (post) {
-      document.title = `${post.title} | Keyan's Blog`;
+      updatePageMetadata({
+        title: post.seo_title || `${post.title} | Keyan's Blog`,
+        description: post.description,
+        canonical: post.canonical_url || `/blog/${post.slug}/`,
+        ogType: 'article',
+        image: post.featured_image || '/profile.jpg',
+      });
       window.scrollTo({ top: 0, behavior: 'instant' });
       logEvent('blog_post_view', { slug: post.slug, title: post.title });
 
@@ -88,6 +95,13 @@ export default function BlogPost({ slug, onNavigate }) {
       setTimeout(() => {
         Prism.highlightAll();
       }, 50);
+    } else {
+      updatePageMetadata({
+        title: 'Article Not Found | Keyan',
+        description: 'The requested blog article does not exist or may have been moved.',
+        canonical: '/blog/',
+        robots: 'noindex, nofollow',
+      });
     }
   }, [post]);
 
@@ -148,18 +162,33 @@ export default function BlogPost({ slug, onNavigate }) {
       <div className="container">
         {/* Navigation Breadcrumb */}
         <div className="blog-nav-bar">
-          <a
-            href="/blog/"
-            onClick={(e) => {
-              e.preventDefault();
-              if (onNavigate) onNavigate('/blog/');
-              else window.location.pathname = '/blog/';
-            }}
-            className="blog-back-btn"
-          >
-            <ArrowLeft size={16} />
-            <span>Back to All Articles</span>
-          </a>
+          <nav className="blog-breadcrumbs" aria-label="Breadcrumb">
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                if (onNavigate) onNavigate('/');
+                else window.location.pathname = '/';
+              }}
+            >
+              Home
+            </a>
+            <span aria-hidden="true">/</span>
+            <a
+              href="/blog/"
+              onClick={(e) => {
+                e.preventDefault();
+                if (onNavigate) onNavigate('/blog/');
+                else window.location.pathname = '/blog/';
+              }}
+            >
+              Blog
+            </a>
+            <span aria-hidden="true">/</span>
+            <span className="blog-breadcrumbs__current" aria-current="page">
+              {post.title}
+            </span>
+          </nav>
 
           <button
             type="button"
@@ -179,6 +208,22 @@ export default function BlogPost({ slug, onNavigate }) {
               </>
             )}
           </button>
+        </div>
+
+        {/* Back link */}
+        <div className="blog-back-row">
+          <a
+            href="/blog/"
+            onClick={(e) => {
+              e.preventDefault();
+              if (onNavigate) onNavigate('/blog/');
+              else window.location.pathname = '/blog/';
+            }}
+            className="blog-back-btn"
+          >
+            <ArrowLeft size={16} />
+            <span>Back to All Articles</span>
+          </a>
         </div>
 
         {/* Article Header */}
@@ -225,6 +270,17 @@ export default function BlogPost({ slug, onNavigate }) {
                 </span>
               ))}
             </div>
+          )}
+
+          {post.featured_image && (
+            <figure className="article-featured-image">
+              <img
+                src={post.featured_image}
+                alt={post.featured_image_alt || post.title}
+                loading="eager"
+                decoding="async"
+              />
+            </figure>
           )}
         </header>
 

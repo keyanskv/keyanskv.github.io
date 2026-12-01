@@ -7,6 +7,7 @@ import BlogCategories from '../components/blog/BlogCategories';
 import BlogPagination from '../components/blog/BlogPagination';
 import { ArrowLeft, BookOpen, Sparkles } from 'lucide-react';
 import { logEvent } from '../utils/logger';
+import { updatePageMetadata } from '../utils/seo';
 
 const POSTS_PER_PAGE = 6;
 
@@ -16,7 +17,13 @@ export default function Blog({ onNavigate }) {
   const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
-    document.title = 'Blog & Technical Articles | Keyan';
+    updatePageMetadata({
+      title: 'Technical Blog & Publications | Keyan',
+      description:
+        "Explore Keyan's technical publications on Linux system administration, Ansible automation, DevOps pipelines, Docker, networking, cybersecurity, and software development.",
+      canonical: '/blog/',
+      ogType: 'website',
+    });
     window.scrollTo({ top: 0, behavior: 'instant' });
     logEvent('blog_index_view');
   }, []);
