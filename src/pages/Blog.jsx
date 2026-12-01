@@ -28,7 +28,8 @@ export default function Blog({ onNavigate }) {
   const filteredPosts = useMemo(() => {
     return blogPostsData.filter((post) => {
       const matchesCategory =
-        activeCategory === 'All' || post.category.toLowerCase() === activeCategory.toLowerCase();
+        activeCategory === 'All' ||
+        (post.category || '').toLowerCase() === activeCategory.toLowerCase();
 
       const query = searchQuery.toLowerCase().trim();
       const matchesSearch =

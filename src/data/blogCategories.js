@@ -1,5 +1,6 @@
 export const blogCategories = [
   'All',
+  'Ansible',
   'Linux',
   'DevOps',
   'Cybersecurity',

@@ -1,5 +1,18 @@
 ---
 title: "Day 5 — Handlers, Loops and Conditions"
+slug: "day-05-loops-conditions-handlers"
+description: "Make your automation smarter: repeat work with loops, branch with conditions, and react to change with handlers."
+date: "2026-09-05"
+updated: "2026-09-05"
+category: "Ansible"
+tags:
+  - Ansible
+  - Loops
+  - Handlers
+  - Conditions
+featured: false
+published: true
+author: "Keyan"
 day: 5
 series: "7-Day Ansible Challenge"
 difficulty: "Beginner+"

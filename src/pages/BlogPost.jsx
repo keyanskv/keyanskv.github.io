@@ -13,7 +13,21 @@ import 'prismjs/components/prism-yaml';
 import 'prismjs/components/prism-docker';
 import { logEvent } from '../utils/logger';
 
-// Configure marked with custom heading IDs
+// Map markdown filenames (e.g. day-02-first-playbook.md) to blog routes
+const mdFileToRoute = new Map(
+  blogPostsData
+    .filter((p) => p.file && p.slug)
+    .flatMap((p) => {
+      const route = `/blog/${p.slug}/`;
+      const baseName = p.file.split('/').pop();
+      return [
+        [p.file, route],
+        [baseName, route],
+      ];
+    })
+);
+
+// Configure marked with custom heading IDs and internal markdown link resolution
 const renderer = new marked.Renderer();
 renderer.heading = function ({ tokens, depth }) {
   const text = this.parser.parseInline(tokens);
@@ -23,6 +37,20 @@ renderer.heading = function ({ tokens, depth }) {
     .replace(/[^\w\s-]/g, '')
     .replace(/\s+/g, '-');
   return `<h${depth} id="${id}">${text}</h${depth}>\n`;
+};
+
+const defaultLinkRenderer = marked.Renderer.prototype.link;
+renderer.link = function (token) {
+  let href = token.href;
+  if (href && !/^(https?:|mailto:|#|\/)/.test(href)) {
+    const cleanHref = href.replace(/^\.\//, '').split('#')[0];
+    const hash = href.includes('#') ? `#${href.split('#')[1]}` : '';
+    const mapped = mdFileToRoute.get(cleanHref) || mdFileToRoute.get(cleanHref.split('/').pop());
+    if (mapped) {
+      href = `${mapped}${hash}`;
+    }
+  }
+  return defaultLinkRenderer.call(this, { ...token, href });
 };
 
 marked.setOptions({
@@ -215,6 +243,17 @@ export default function BlogPost({ slug, onNavigate }) {
                   const code = pre?.querySelector('code');
                   if (code) {
                     copyCode(code.innerText, target.dataset.id);
+                  }
+                  return;
+                }
+
+                // Handle internal blog links smoothly via SPA router
+                const anchor = e.target.closest('a[href]');
+                if (anchor && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                  const href = anchor.getAttribute('href');
+                  if (href && href.startsWith('/blog/') && onNavigate) {
+                    e.preventDefault();
+                    onNavigate(href.split('#')[0]);
                   }
                 }
               }}

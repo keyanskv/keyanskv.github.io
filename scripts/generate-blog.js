@@ -39,6 +39,22 @@ function extractHeadings(markdown) {
   return headings;
 }
 
+function collectMarkdownFiles(dir, baseDir = dir) {
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  const files = [];
+
+  for (const entry of entries) {
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...collectMarkdownFiles(fullPath, baseDir));
+    } else if (entry.isFile() && entry.name.endsWith('.md')) {
+      files.push(path.relative(baseDir, fullPath).split(path.sep).join('/'));
+    }
+  }
+
+  return files.sort();
+}
+
 export function generateBlogData() {
   console.log('Generating blog metadata from markdown sources...');
 
@@ -47,7 +63,7 @@ export function generateBlogData() {
     return [];
   }
 
-  const files = fs.readdirSync(CONTENT_DIR).filter((f) => f.endsWith('.md'));
+  const files = collectMarkdownFiles(CONTENT_DIR);
   const posts = [];
   const slugs = new Set();
 
@@ -89,6 +105,7 @@ export function generateBlogData() {
 
     posts.push({
       ...frontmatter,
+      category: frontmatter.category || 'Uncategorized',
       slug: frontmatter.slug,
       readingTime,
       headings,

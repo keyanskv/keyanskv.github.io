@@ -1,5 +1,18 @@
 ---
 title: "Day 3 — Variables and Facts"
+slug: "day-03-variables-and-facts"
+description: "Make your playbooks reusable instead of hard-coding values everywhere."
+date: "2026-09-03"
+updated: "2026-09-03"
+category: "Ansible"
+tags:
+  - Ansible
+  - Variables
+  - Facts
+  - Automation
+featured: false
+published: true
+author: "Keyan"
 day: 3
 series: "7-Day Ansible Challenge"
 difficulty: "Beginner+"

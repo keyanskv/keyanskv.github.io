@@ -1,5 +1,18 @@
 ---
 title: "Day 6 — Roles"
+slug: "day-06-roles"
+description: "Learn how professional Ansible projects are organised — break large playbooks into small, reusable roles."
+date: "2026-09-06"
+updated: "2026-09-06"
+category: "Ansible"
+tags:
+  - Ansible
+  - Roles
+  - DevOps
+  - Automation
+featured: false
+published: true
+author: "Keyan"
 day: 6
 series: "7-Day Ansible Challenge"
 difficulty: "Intermediate"

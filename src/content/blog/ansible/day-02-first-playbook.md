@@ -1,5 +1,18 @@
 ---
 title: "Day 2 — Your First Playbook"
+slug: "day-02-first-playbook"
+description: "Stop using ad-hoc commands and start writing reusable automation with Ansible playbooks."
+date: "2026-09-02"
+updated: "2026-09-02"
+category: "Ansible"
+tags:
+  - Ansible
+  - Playbooks
+  - DevOps
+  - Modules
+featured: false
+published: true
+author: "Keyan"
 day: 2
 series: "7-Day Ansible Challenge"
 difficulty: "Beginner"

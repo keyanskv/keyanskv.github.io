@@ -1,5 +1,18 @@
 ---
 title: "Day 7 — Final Project: Complete Automated Web Server"
+slug: "day-07-final-project"
+description: "Combine everything from Days 1–6 into a single idempotent role-driven deployment."
+date: "2026-09-07"
+updated: "2026-09-07"
+category: "Ansible"
+tags:
+  - Ansible
+  - Final Project
+  - DevOps
+  - Web Server
+featured: true
+published: true
+author: "Keyan"
 day: 7
 series: "7-Day Ansible Challenge"
 difficulty: "Intermediate"

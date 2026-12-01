@@ -1,5 +1,18 @@
 ---
 title: "Day 4 — Templates (Jinja2)"
+slug: "day-04-templates"
+description: "Generate dynamic configuration and web pages with Jinja2 templates instead of static files."
+date: "2026-09-04"
+updated: "2026-09-04"
+category: "Ansible"
+tags:
+  - Ansible
+  - Jinja2
+  - Templates
+  - Automation
+featured: false
+published: true
+author: "Keyan"
 day: 4
 series: "7-Day Ansible Challenge"
 difficulty: "Beginner+"

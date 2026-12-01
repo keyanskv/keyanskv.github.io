@@ -1,5 +1,466 @@
 [
   {
+    "title": "Day 7 — Final Project: Complete Automated Web Server",
+    "slug": "day-07-final-project",
+    "description": "Combine everything from Days 1–6 into a single idempotent role-driven deployment.",
+    "date": "2026-09-07",
+    "updated": "2026-09-07",
+    "category": "Ansible",
+    "tags": [
+      "Ansible",
+      "Final Project",
+      "DevOps",
+      "Web Server"
+    ],
+    "featured": true,
+    "published": true,
+    "author": "Keyan",
+    "day": 7,
+    "series": "7-Day Ansible Challenge",
+    "difficulty": "Intermediate",
+    "time": "2–3 hours",
+    "readingTime": "4 min read",
+    "headings": [
+      {
+        "id": "build-a-complete-automated-web-server",
+        "text": "Build a Complete Automated Web Server",
+        "level": 2
+      },
+      {
+        "id": "-goal",
+        "text": "🎯 Goal",
+        "level": 2
+      },
+      {
+        "id": "-your-automation-should",
+        "text": "✅ Your automation should",
+        "level": 2
+      },
+      {
+        "id": "-suggested-role-layout",
+        "text": "🧱 Suggested role layout",
+        "level": 2
+      },
+      {
+        "id": "-run-it",
+        "text": "▶️ Run it",
+        "level": 2
+      },
+      {
+        "id": "-final-architecture",
+        "text": "🖼️ Final architecture",
+        "level": 2
+      },
+      {
+        "id": "-your-7-day-checklist",
+        "text": "📝 Your 7-Day Checklist",
+        "level": 2
+      },
+      {
+        "id": "-make-it-a-real-challenge",
+        "text": "🎮 Make It a Real Challenge",
+        "level": 2
+      },
+      {
+        "id": "-score",
+        "text": "🏅 Score",
+        "level": 2
+      },
+      {
+        "id": "-best-lab-for-you",
+        "text": "💡 Best Lab for You",
+        "level": 2
+      }
+    ],
+    "content": "\n# 📅 Day 7 — 🏆 Final Project\n\n## Build a Complete Automated Web Server\n\nFrom a fresh Linux machine, run **one command**:\n\n```bash\nansible-playbook -i inventory/hosts.ini playbooks/site.yml\n```\n\n…and automatically get a working web server.\n\n## 🎯 Goal\n\nCombine everything from Days 1–6 into a single idempotent role-driven deployment.\n\n## ✅ Your automation should\n\n- [x] Connect to the server\n\n  ```bash\n  $ ansible all -m ping -i host.ini\n  192.168.122.18 | SUCCESS => {\n      \"changed\": false,\n      \"ping\": \"pong\"\n  }\n  192.168.122.82 | SUCCESS => {\n      \"changed\": false,\n      \"ping\": \"pong\"\n  }\n  ```\n\n- [ ] Update the package cache\n- [ ] Install nginx\n- [ ] Install Git\n- [ ] Install curl\n- [ ] Create the application directory\n- [ ] Deploy the HTML page\n- [ ] Configure nginx\n- [ ] Start nginx\n- [ ] Enable nginx at boot\n- [ ] Restart nginx **only** when configuration changes\n- [ ] Display server information\n- [ ] Use variables\n- [ ] Use templates\n- [ ] Use handlers\n- [ ] Use a role\n\n## 🧱 Suggested role layout\n\n```text\nansible-7day/\n├── inventory/\n│   └── hosts.ini\n├── playbooks/\n│   └── site.yml\n├── roles/\n│   └── my_app_role/\n│       ├── tasks/main.yml\n│       ├── handlers/main.yml\n│       ├── templates/index.html.j2\n│       ├── templates/nginx-site.conf.j2\n│       ├── defaults/main.yml\n│       └── vars/main.yml\n└── ansible.cfg\n```\n\n## ▶️ Run it\n\n```bash\n$ ansible-playbook site.yml -i host.ini -l debian\n\nPLAY [Deploy Nginx Application] ************************************************\n\nTASK [Gathering Facts] *********************************************************\nok: [192.168.122.18]\nok: [192.168.122.82]\n\nTASK [my_app_role : Update apt package cache] **********************************\nok: [192.168.122.18]\nok: [192.168.122.82]\n\nTASK [my_app_role : Install required packages (Nginx, Git, Curl)] **************\nok: [192.168.122.82]\nok: [192.168.122.18]\n\nTASK [my_app_role : Create application directory] ******************************\nok: [192.168.122.82]\nok: [192.168.122.18]\n\nTASK [my_app_role : Deploy application index.html page] ************************\nok: [192.168.122.82]\nok: [192.168.122.18]\n\nTASK [my_app_role : Configure Nginx site] **************************************\nok: [192.168.122.18]\nok: [192.168.122.82]\n\nTASK [my_app_role : Ensure Nginx is started and enabled at boot] ***************\nok: [192.168.122.18]\nok: [192.168.122.82]\n\nTASK [my_app_role : Display server information] ********************************\nok: [192.168.122.18] => {\n    \"msg\": [\n        \"OS Family: Debian\",\n        \"Distribution: Debian 13.6\",\n        \"IP Address: 192.168.122.18\",\n        \"Memory Total: 464 MB\"\n    ]\n}\nok: [192.168.122.82] => {\n    \"msg\": [\n        \"OS Family: Debian\",\n        \"Distribution: Debian 13.6\",\n        \"IP Address: 192.168.122.82\",\n        \"Memory Total: 464 MB\"\n    ]\n}\n\nPLAY RECAP *********************************************************************\n192.168.122.18 : ok=8 changed=0 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0\n192.168.122.82 : ok=8 changed=0 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0\n```\n\n> Note `changed=0` — that's idempotency working correctly on a re-run.\n\n## 🖼️ Final architecture\n\n```text\n                 Ansible\n                    │\n                    ▼\n            ┌───────────────┐\n            │ Control Node  │\n            │    Laptop     │\n            └───────┬───────┘\n                    │ SSH\n                    ▼\n            ┌───────────────┐\n            │ Linux Server  │\n            │               │\n            │    Nginx      │\n            │      │        │\n            │      ▼        │\n            │   Website     │\n            └───────────────┘\n```\n\n## 📝 Your 7-Day Checklist\n\n| Day | Topic                          | Challenge           | Status |\n| --- | ------------------------------ | ------------------- | ------ |\n| 1   | Installation + SSH + Inventory | `ansible ping`      | ☑      |\n| 2   | Playbooks + Modules            | Install nginx       | ☑      |\n| 3   | Variables + Facts              | Server information  | ☑      |\n| 4   | Templates                      | Dynamic website     | ☑      |\n| 5   | Loops + Conditions + Handlers  | Smart nginx config  | ☑      |\n| 6   | Roles                          | Create nginx role   | ☑      |\n| 7   | Final Project                  | Complete web server | ☑      |\n\n---\n\n## 🎮 Make It a Real Challenge\n\nGive yourself points:\n\n- 🟢 **Easy — 10 points:** complete the day's basic TODO.\n- 🟡 **Medium — 20 points:** complete the challenge without copying a tutorial.\n- 🔴 **Hard — 30 points:** add something extra yourself.\n\n**Day 5 extra challenge:**\n\n```text\nIf Debian/Ubuntu:\n    install nginx with apt\n\nIf Alpine:\n    install nginx with apk\n```\n\n## 🏅 Score\n\n|   Score | Level                     |\n| ------: | ------------------------- |\n|    0–50 | 🌱 Ansible Beginner       |\n|  51–100 | 🛠️ Ansible Learner       |\n| 101–150 | ⚙️ Automation Builder     |\n| 151–180 | 🚀 Ansible Practitioner   |\n|    180+ | 🔥 Challenge Master       |\n\n## 💡 Best Lab for You\n\nIf you're into **Docker + Linux/network automation**, do the whole challenge in a local lab:\n\n```text\nYour Linux Laptop\n       │\n       ├── Ansible\n       │\n       ├── Docker\n       │    ├── Ubuntu Server\n       │    ├── Ubuntu Server\n       │    └── Ubuntu Server\n       │\n       └── Later:\n            ├── FRRouting\n            ├── Network automation\n            └── Switch/router lab\n```\n\nThat gives you a path from:\n\n**Linux basics → Ansible → Docker lab → server automation → network automation → FRRouting/network devices.**\n\n---\n\n⬅️ [Day 6 — Roles](day-06-roles.md) | 🎉 *End of series*\n",
+    "file": "ansible/day-07-final-project.md"
+  },
+  {
+    "title": "Day 6 — Roles",
+    "slug": "day-06-roles",
+    "description": "Learn how professional Ansible projects are organised — break large playbooks into small, reusable roles.",
+    "date": "2026-09-06",
+    "updated": "2026-09-06",
+    "category": "Ansible",
+    "tags": [
+      "Ansible",
+      "Roles",
+      "DevOps",
+      "Automation"
+    ],
+    "featured": false,
+    "published": true,
+    "author": "Keyan",
+    "day": 6,
+    "series": "7-Day Ansible Challenge",
+    "difficulty": "Intermediate",
+    "time": "1–2 hours",
+    "readingTime": "3 min read",
+    "headings": [
+      {
+        "id": "-goal",
+        "text": "🎯 Goal",
+        "level": 2
+      },
+      {
+        "id": "-learn",
+        "text": "📖 Learn",
+        "level": 2
+      },
+      {
+        "id": "-todo",
+        "text": "✅ TODO",
+        "level": 2
+      },
+      {
+        "id": "1-create-an-nginx-role",
+        "text": "1. Create an nginx role",
+        "level": 3
+      },
+      {
+        "id": "2-move-tasks-into-the-role",
+        "text": "2. Move tasks into the role",
+        "level": 3
+      },
+      {
+        "id": "3-move-templates-into-the-role",
+        "text": "3. Move templates into the role",
+        "level": 3
+      },
+      {
+        "id": "4-move-handlers-into-the-role",
+        "text": "4. Move handlers into the role",
+        "level": 3
+      },
+      {
+        "id": "5-run-the-role-from-siteyml",
+        "text": "5. Run the role from `site.yml`",
+        "level": 3
+      },
+      {
+        "id": "-day-6-challenge",
+        "text": "🏆 Day 6 Challenge",
+        "level": 2
+      }
+    ],
+    "content": "\n# 📅 Day 6 — Roles\n\n## 🎯 Goal\n\nLearn how professional Ansible projects are organised — break large playbooks into small, reusable roles.\n\n## 📖 Learn\n\n- **Roles** — a standard directory structure that packages tasks, handlers, templates, files, defaults, and vars for reuse.\n- **`tasks`** — the individual units of work executed on managed nodes.\n- **`handlers`** — tasks triggered by `notify` when another task changes something.\n- **`templates`** — Jinja2 files for customisable configuration, combined with loops and conditions.\n- **`defaults`** — lowest-priority role variables, easy to override.\n- **`vars`** — higher-priority role variables.\n- **`files`** — static files copied to managed nodes.\n\n## ✅ TODO\n\n### 1. Create an nginx role\n\n```bash\nmkdir -p roles/nginx/{tasks,handlers,templates,files,defaults,vars}\n```\n\nStructure:\n\n```text\nansible-7day/\n├── inventory/\n│   └── hosts.ini\n├── playbooks/\n│   └── site.yml\n├── roles/\n│   └── nginx/\n│       ├── tasks/\n│       │   └── main.yml\n│       ├── handlers/\n│       │   └── main.yml\n│       ├── templates/\n│       │   └── nginx.conf\n│       ├── files/\n│       ├── defaults/\n│       │   └── main.yml\n│       └── vars/\n│           └── main.yml\n└── ansible.cfg\n```\n\n### 2. Move tasks into the role\n\n`roles/nginx/tasks/main.yml`\n\n```yaml\n---\n- name: Install Nginx package\n  community.general.apk:\n    name: nginx\n    state: present\n    update_cache: true\n\n- name: Deploy Nginx configuration from template\n  ansible.builtin.template:\n    src: nginx.conf\n    dest: /etc/nginx/nginx.conf\n    owner: root\n    group: root\n    mode: '0644'\n  notify: Restart Nginx\n\n- name: Start and enable Nginx service\n  ansible.builtin.service:\n    name: nginx\n    state: started\n    enabled: true\n```\n\n### 3. Move templates into the role\n\n`roles/nginx/templates/nginx.conf` — your Jinja2-enabled nginx configuration.\n\n### 4. Move handlers into the role\n\n`roles/nginx/handlers/main.yml`\n\n```yaml\n---\n- name: Restart Nginx\n  ansible.builtin.service:\n    name: nginx\n    state: restarted\n```\n\n### 5. Run the role from `site.yml`\n\n```yaml\n---\n- name: Configure alpine web servers\n  hosts: alpine\n  become: true\n  roles:\n    - nginx\n```\n\n```bash\n$ ansible-playbook site.yml -i host.ini\n\nPLAY [alpine] ******************************************************************\n\nTASK [Gathering Facts] *********************************************************\nok: [192.168.122.153]\nok: [192.168.122.92]\n\nTASK [nginx : Install Nginx package] *******************************************\nok: [192.168.122.153]\nok: [192.168.122.92]\n\nTASK [nginx : Deploy Nginx configuration from template] ************************\nok: [192.168.122.153]\nok: [192.168.122.92]\n\nTASK [nginx : Start and enable Nginx service] **********************************\nchanged: [192.168.122.92]\nchanged: [192.168.122.153]\n\nPLAY RECAP *********************************************************************\n192.168.122.153 : ok=4 changed=1 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0\n192.168.122.92  : ok=4 changed=1 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0\n```\n\nFinal tree:\n\n```bash\n$ tree\n.\n├── host.ini\n├── roles\n│   └── nginx\n│       ├── handlers\n│       │   └── main.yml\n│       ├── tasks\n│       │   └── main.yml\n│       └── templates\n│           └── nginx.conf\n└── site.yml\n\n6 directories, 5 files\n```\n\nReference repo: <https://github.com/keyanskv/ansible-from-zero/tree/master/day-6>\n\n## 🏆 Day 6 Challenge\n\nYour `site.yml` should be this simple:\n\n```yaml\n---\n- name: Configure web servers\n  hosts: servers\n  become: true\n\n  roles:\n    - nginx\n```\n\nIf this works, you're starting to think like an Ansible developer. 🔥\n\n---\n\n⬅️ [Day 5 — Loops, Conditions, Handlers](day-05-loops-conditions-handlers.md) | ➡️ [Day 7 — Final Project](day-07-final-project.md)\n",
+    "file": "ansible/day-06-roles.md"
+  },
+  {
+    "title": "Day 5 — Handlers, Loops and Conditions",
+    "slug": "day-05-loops-conditions-handlers",
+    "description": "Make your automation smarter: repeat work with loops, branch with conditions, and react to change with handlers.",
+    "date": "2026-09-05",
+    "updated": "2026-09-05",
+    "category": "Ansible",
+    "tags": [
+      "Ansible",
+      "Loops",
+      "Handlers",
+      "Conditions"
+    ],
+    "featured": false,
+    "published": true,
+    "author": "Keyan",
+    "day": 5,
+    "series": "7-Day Ansible Challenge",
+    "difficulty": "Beginner+",
+    "time": "1–2 hours",
+    "readingTime": "3 min read",
+    "headings": [
+      {
+        "id": "-goal",
+        "text": "🎯 Goal",
+        "level": 2
+      },
+      {
+        "id": "-learn",
+        "text": "📖 Learn",
+        "level": 2
+      },
+      {
+        "id": "-todo",
+        "text": "✅ TODO",
+        "level": 2
+      },
+      {
+        "id": "1-install-multiple-packages-with-a-loop",
+        "text": "1. Install multiple packages with a loop",
+        "level": 3
+      },
+      {
+        "id": "2-create-multiple-directories",
+        "text": "2. Create multiple directories",
+        "level": 3
+      },
+      {
+        "id": "3-use-when",
+        "text": "3. Use `when`",
+        "level": 3
+      },
+      {
+        "id": "4-create-a-handler",
+        "text": "4. Create a handler",
+        "level": 3
+      },
+      {
+        "id": "5-restart-nginx-automatically-when-configuration-changes",
+        "text": "5. Restart nginx automatically when configuration changes",
+        "level": 3
+      },
+      {
+        "id": "quick-reference",
+        "text": "Quick reference",
+        "level": 3
+      },
+      {
+        "id": "-day-5-challenge",
+        "text": "🏆 Day 5 Challenge",
+        "level": 2
+      }
+    ],
+    "content": "\n# 📅 Day 5 — Handlers + Loops + Conditions\n\n## 🎯 Goal\n\nMake your automation smarter: repeat work with loops, branch with conditions, and react to change with handlers.\n\n## 📖 Learn\n\n- **Loops** — run one task many times with different values (`loop:`).\n- **Conditions** — run a task only when an expression is true (`when:`).\n- **Handlers** — special tasks that run only when a notifying task reports `changed`.\n- **`when`** — the conditional keyword; behaves like an `if` statement.\n- **`notify`** — triggers a handler after a task changes something.\n\n## ✅ TODO\n\n### 1. Install multiple packages with a loop\n\n```yaml\n---\n- name: Install tasks using loop\n  hosts: alpine\n  become: true\n\n  tasks:\n    - name: Install system packages\n      community.general.apk:\n        name: \"{{ item }}\"\n        state: present\n        update_cache: true\n      loop:\n        - vim\n        - tmux\n```\n\n### 2. Create multiple directories\n\n```yaml\n---\n- name: Configure directories on target hosts\n  hosts: all\n  become: true\n\n  tasks:\n    - name: Create multiple standard directories\n      ansible.builtin.file:\n        path: \"/var/www/{{ item }}\"\n        state: directory\n        owner: nginx\n        group: nginx\n        mode: '0755'\n      loop:\n        - html\n        - assets\n        - uploads\n```\n\nRun and observe the per-item output:\n\n```bash\n$ ansible-playbook dir.yaml -i host.ini -l alpine\n\nTASK [Create multiple standard directories] ************************************\nok: [192.168.122.92] => (item=html)\nchanged: [192.168.122.92] => (item=assets)\nchanged: [192.168.122.92] => (item=uploads)\n```\n\n### 3. Use `when`\n\n```yaml\n---\n- name: Use when keyword\n  hosts: alpine\n  become: true\n\n  tasks:\n    - name: Install specialized tools\n      community.general.apk:\n        name: htop\n        state: present\n      when: install_debug_tools | default(false) | bool\n```\n\n### 4. Create a handler\n\n```yaml\n---\n- name: Demo for an ansible handler\n  hosts: alpine\n  become: true\n\n  tasks:\n    - name: Copy the nginx conf file\n      ansible.builtin.copy:\n        src: nginx.conf\n        dest: /etc/nginx/nginx.conf\n        owner: root\n        group: root\n        mode: '0644'\n      notify: Restart the nginx service   # case-sensitive!\n\n  handlers:\n    - name: Restart the nginx service\n      ansible.builtin.service:\n        name: nginx\n        state: restarted\n```\n\n### 5. Restart nginx automatically when configuration changes\n\n```yaml\n---\n- name: Restart nginx on alpine linux\n  hosts: alpine\n  become: true\n\n  tasks:\n    - name: Service restart\n      ansible.builtin.service:\n        name: nginx\n        state: restarted\n```\n\n> Handlers only fire when the notifying task reports `changed`. Run the playbook twice — the second run should show `changed=0` and the handler should not execute.\n\n### Quick reference\n\n```yaml\n- name: Install packages\n  ansible.builtin.apt:\n    name: \"{{ item }}\"\n    state: present\n  loop:\n    - nginx\n    - curl\n    - git\n```\n\n```yaml\nhandlers:\n  - name: Restart nginx\n    ansible.builtin.service:\n      name: nginx\n      state: restarted\n```\n\n```yaml\nnotify: Restart nginx\n```\n\n## 🏆 Day 5 Challenge\n\nCreate automation that:\n\n```text\nInstall nginx\n    ↓\nDeploy configuration\n    ↓\nConfiguration changed?\n    ↓\nYES → Restart nginx\nNO  → Do nothing\n```\n\nThis is an important Ansible concept:\n\n> **Idempotency** — running your playbook repeatedly should not unnecessarily change the system.\n\n---\n\n⬅️ [Day 4 — Templates](day-04-templates.md) | ➡️ [Day 6 — Roles](day-06-roles.md)\n",
+    "file": "ansible/day-05-loops-conditions-handlers.md"
+  },
+  {
+    "title": "Day 4 — Templates (Jinja2)",
+    "slug": "day-04-templates",
+    "description": "Generate dynamic configuration and web pages with Jinja2 templates instead of static files.",
+    "date": "2026-09-04",
+    "updated": "2026-09-04",
+    "category": "Ansible",
+    "tags": [
+      "Ansible",
+      "Jinja2",
+      "Templates",
+      "Automation"
+    ],
+    "featured": false,
+    "published": true,
+    "author": "Keyan",
+    "day": 4,
+    "series": "7-Day Ansible Challenge",
+    "difficulty": "Beginner+",
+    "time": "1–2 hours",
+    "readingTime": "2 min read",
+    "headings": [
+      {
+        "id": "-goal",
+        "text": "🎯 Goal",
+        "level": 2
+      },
+      {
+        "id": "-learn",
+        "text": "📖 Learn",
+        "level": 2
+      },
+      {
+        "id": "-todo",
+        "text": "✅ TODO",
+        "level": 2
+      },
+      {
+        "id": "1-create-the-project-structure",
+        "text": "1. Create the project structure",
+        "level": 3
+      },
+      {
+        "id": "2-create-the-template",
+        "text": "2. Create the template",
+        "level": 3
+      },
+      {
+        "id": "3-deploy-it-with-a-playbook",
+        "text": "3. Deploy it with a playbook",
+        "level": 3
+      },
+      {
+        "id": "4-run-it",
+        "text": "4. Run it",
+        "level": 3
+      },
+      {
+        "id": "5-verify",
+        "text": "5. Verify",
+        "level": 3
+      },
+      {
+        "id": "-extra-practice",
+        "text": "💡 Extra practice",
+        "level": 3
+      },
+      {
+        "id": "-day-4-challenge",
+        "text": "🏆 Day 4 Challenge",
+        "level": 2
+      }
+    ],
+    "content": "\n# 📅 Day 4 — Templates with Jinja2\n\n## 🎯 Goal\n\nGenerate dynamic configuration and web pages with Jinja2 templates instead of static files.\n\n## 📖 Learn\n\n- **Templates** — Jinja2 files (`.j2`) rendered on the control node and copied to the managed node.\n- **`ansible.builtin.template`** — the module that renders and deploys a template.\n- **Facts inside templates** — variables such as `ansible_hostname`, `ansible_default_ipv4.address`, and `ansible_distribution` are available automatically.\n- **Idempotency** — the template module only reports `changed` when the rendered file differs from what's already on the host.\n\n## ✅ TODO\n\n### 1. Create the project structure\n\n```text\nansible-7day/\n├── inventory/\n│   └── hosts.ini\n├── playbooks/\n│   └── site.yml\n├── templates/\n│   └── index.html.j2\n└── ansible.cfg\n```\n\n### 2. Create the template\n\n`templates/index.html.j2`\n\n```html\n<html>\n<body>\n    <h1>Hello {{ ansible_hostname }}</h1>\n    <p>Managed by Ansible</p>\n</body>\n</html>\n```\n\n### 3. Deploy it with a playbook\n\n`playbooks/site.yml`\n\n```yaml\n---\n- name: Deploy website\n  hosts: servers\n  become: true\n  gather_facts: true\n\n  tasks:\n    - name: Deploy website from template\n      ansible.builtin.template:\n        src: ../templates/index.html.j2\n        dest: /var/www/html/index.html\n        mode: '0644'\n```\n\n### 4. Run it\n\n```bash\nansible-playbook -i inventory/hosts.ini playbooks/site.yml\n```\n\n### 5. Verify\n\n```bash\ncurl http://SERVER-IP\n```\n\nYou should see the hostname of the target server rendered into the page.\n\n### 💡 Extra practice\n\n- Add `ansible_distribution` and `ansible_default_ipv4.address` to the template.\n- Use a `default()` filter so the template never fails when a fact is missing:\n\n```html\n<p>IP: {{ ansible_default_ipv4.address | default('No IP') }}</p>\n```\n\n- Template an `nginx.conf` instead of an HTML page and trigger a handler on change.\n\n## 🏆 Day 4 Challenge\n\nBuild a webpage that automatically displays:\n\n```text\nWelcome to my server\n\nHostname: server1\nOperating System: Ubuntu\nManaged by: Ansible\n```\n\n---\n\n⬅️ [Day 3 — Variables and Facts](day-03-variables-and-facts.md) | ➡️ [Day 5 — Loops, Conditions, Handlers](day-05-loops-conditions-handlers.md)\n",
+    "file": "ansible/day-04-templates.md"
+  },
+  {
+    "title": "Day 3 — Variables and Facts",
+    "slug": "day-03-variables-and-facts",
+    "description": "Make your playbooks reusable instead of hard-coding values everywhere.",
+    "date": "2026-09-03",
+    "updated": "2026-09-03",
+    "category": "Ansible",
+    "tags": [
+      "Ansible",
+      "Variables",
+      "Facts",
+      "Automation"
+    ],
+    "featured": false,
+    "published": true,
+    "author": "Keyan",
+    "day": 3,
+    "series": "7-Day Ansible Challenge",
+    "difficulty": "Beginner+",
+    "time": "1–2 hours",
+    "readingTime": "3 min read",
+    "headings": [
+      {
+        "id": "-goal",
+        "text": "🎯 Goal",
+        "level": 2
+      },
+      {
+        "id": "-learn",
+        "text": "📖 Learn",
+        "level": 2
+      },
+      {
+        "id": "-todo",
+        "text": "✅ TODO",
+        "level": 2
+      },
+      {
+        "id": "1-create-a-variable-for-the-package-name",
+        "text": "1. Create a variable for the package name",
+        "level": 3
+      },
+      {
+        "id": "2-create-a-variable-for-the-application-name",
+        "text": "2. Create a variable for the application name",
+        "level": 3
+      },
+      {
+        "id": "3-use-variable-syntax",
+        "text": "3. Use `{{ variable }}` syntax",
+        "level": 3
+      },
+      {
+        "id": "4-display-server-information",
+        "text": "4. Display server information",
+        "level": 3
+      },
+      {
+        "id": "5-register-command-output",
+        "text": "5. Register command output",
+        "level": 3
+      },
+      {
+        "id": "6-print-the-output",
+        "text": "6. Print the output",
+        "level": 3
+      },
+      {
+        "id": "quick-reference",
+        "text": "Quick reference",
+        "level": 3
+      },
+      {
+        "id": "-day-3-challenge",
+        "text": "🏆 Day 3 Challenge",
+        "level": 2
+      }
+    ],
+    "content": "\n# 📅 Day 3 — Variables + Facts\n\n## 🎯 Goal\n\nMake your playbooks reusable instead of hard-coding values everywhere.\n\n## 📖 Learn\n\n- **Variables** — key/value pairs that make playbooks scalable, reusable, and environment-aware.\n  - **Allowed characters:** letters, numbers, and underscores only.\n  - **Starting character:** must start with a letter or underscore, never a number.\n  - **Reserved keywords:** Ansible and Python reserved words are not allowed.\n- **`vars`** — inline variable declaration inside a play.\n- **`vars_files`** — load variables from a separate YAML file.\n- **Ansible facts** — auto-discovered information about the managed system (`gather_facts: false` disables collection).\n- **`register`** — store the result of a task in a variable.\n- **`debug`** — print variables and messages to make debugging easier.\n\n## ✅ TODO\n\n### 1. Create a variable for the package name\n\n```yaml\n---\n- name: Use variables in ansible\n  hosts: alpine\n  become: true\n  vars:\n    web_use: apache2\n    use_docker: docker\n\n  tasks:\n    - name: Print the variable values\n      ansible.builtin.debug:\n        msg: \"Installing {{ web_use }} and {{ use_docker }}\"\n\n    - name: Install apache2\n      community.general.apk:\n        name: \"{{ web_use }}\"\n        state: present\n        update_cache: true\n\n    - name: Install docker\n      community.general.apk:\n        name: \"{{ use_docker }}\"\n        state: present\n        update_cache: true\n```\n\n### 2. Create a variable for the application name\n\nSame `vars:` block as above — move it to `vars_files: app.yml` once it grows.\n\n### 3. Use `{{ variable }}` syntax\n\n```yaml\n---\n- name: Use variables in ansible\n  hosts: alpine\n  become: true\n  vars:\n    web_use: apache2\n    use_docker: docker\n\n  tasks:\n    - name: Print the variable values\n      ansible.builtin.debug:\n        msg: \"Installing {{ web_use }} and {{ use_docker }}\"\n```\n\n### 4. Display server information\n\nAd-hoc fact gathering:\n\n```bash\n$ ansible alpine -i host.ini -m ansible.builtin.setup\n```\n\nPlaybook:\n\n```yaml\n---\n- name: Display Server Information\n  hosts: all\n  gather_facts: true\n  tasks:\n    - name: Print key system information\n      ansible.builtin.debug:\n        msg:\n          - \"Hostname:      {{ ansible_facts['hostname'] }}\"\n          - \"Operating System: {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}\"\n          - \"Kernel Version:   {{ ansible_facts['kernel'] }}\"\n          - \"Total RAM:       {{ ansible_facts['memtotal_mb'] }} MB\"\n          - \"vCPUs:           {{ ansible_facts['processor_vcpus'] }}\"\n          - \"Primary IP:      {{ ansible_facts['default_ipv4']['address'] | default('No IP') }}\"\n```\n\nOutput:\n\n```bash\n$ ansible-playbook sys.yaml -i host.ini -l alpine\n\nTASK [Print key system information] ********************************************\nok: [192.168.122.92] => {\n    \"msg\": [\n        \"Hostname:      alpine\",\n        \"Operating System: Alpine 3.24.1\",\n        \"Kernel Version:   6.18.44-0-lts\",\n        \"Total RAM:       738 MB\",\n        \"vCPUs:           1\",\n        \"Primary IP:      192.168.122.92\"\n    ]\n}\n```\n\n### 5. Register command output\n\n```yaml\n---\n- name: Capture and print command output\n  hosts: alpine\n  become: true\n\n  tasks:\n    - name: Run a shell command\n      ansible.builtin.command: uname -a\n      register: command_output\n\n    - name: Print the full captured object\n      ansible.builtin.debug:\n        var: command_output\n```\n\n### 6. Print the output\n\n```bash\n$ ansible-playbook output.yaml -i host.ini -l alpine\n\nTASK [Print the full captured object] ******************************************\nok: [192.168.122.92] => {\n    \"command_output\": {\n        \"changed\": true,\n        \"cmd\": [\"uname\", \"-a\"],\n        \"rc\": 0,\n        \"stdout\": \"Linux alpine 6.18.44-0-lts ... i686 Linux\",\n        \"stdout_lines\": [\n            \"Linux alpine 6.18.44-0-lts ... i686 Linux\"\n        ]\n    }\n}\n```\n\n### Quick reference\n\n```yaml\nvars:\n  web_package: nginx\n  web_service: nginx\n```\n\n```yaml\n- name: Install web server\n  ansible.builtin.apt:\n    name: \"{{ web_package }}\"\n    state: present\n```\n\n```yaml\n- name: Show OS information\n  ansible.builtin.debug:\n    var: ansible_distribution\n```\n\n## 🏆 Day 3 Challenge\n\nCreate a playbook that prints:\n\n```text\nHostname: ...\nOS: ...\nVersion: ...\nArchitecture: ...\nIP Address: ...\n```\n\n---\n\n⬅️ [Day 2 — First Playbook](day-02-first-playbook.md) | ➡️ [Day 4 — Templates](day-04-templates.md)\n",
+    "file": "ansible/day-03-variables-and-facts.md"
+  },
+  {
+    "title": "Day 2 — Your First Playbook",
+    "slug": "day-02-first-playbook",
+    "description": "Stop using ad-hoc commands and start writing reusable automation with Ansible playbooks.",
+    "date": "2026-09-02",
+    "updated": "2026-09-02",
+    "category": "Ansible",
+    "tags": [
+      "Ansible",
+      "Playbooks",
+      "DevOps",
+      "Modules"
+    ],
+    "featured": false,
+    "published": true,
+    "author": "Keyan",
+    "day": 2,
+    "series": "7-Day Ansible Challenge",
+    "difficulty": "Beginner",
+    "time": "1–2 hours",
+    "readingTime": "3 min read",
+    "headings": [
+      {
+        "id": "-goal",
+        "text": "🎯 Goal",
+        "level": 2
+      },
+      {
+        "id": "-learn",
+        "text": "📖 Learn",
+        "level": 2
+      },
+      {
+        "id": "-todo",
+        "text": "✅ TODO",
+        "level": 2
+      },
+      {
+        "id": "1-create-siteyml",
+        "text": "1. Create `site.yml`",
+        "level": 3
+      },
+      {
+        "id": "2-run-the-playbook",
+        "text": "2. Run the playbook",
+        "level": 3
+      },
+      {
+        "id": "3-install-a-package",
+        "text": "3. Install a package",
+        "level": 3
+      },
+      {
+        "id": "4-create-a-directory",
+        "text": "4. Create a directory",
+        "level": 3
+      },
+      {
+        "id": "5-create-a-file",
+        "text": "5. Create a file",
+        "level": 3
+      },
+      {
+        "id": "6-start-a-service",
+        "text": "6. Start a service",
+        "level": 3
+      },
+      {
+        "id": "7-check-the-result",
+        "text": "7. Check the result",
+        "level": 3
+      },
+      {
+        "id": "-day-2-challenge",
+        "text": "🏆 Day 2 Challenge",
+        "level": 2
+      }
+    ],
+    "content": "\n# 📅 Day 2 — Your First Playbook\n\n## 🎯 Goal\n\nStop using ad-hoc commands and start writing reusable automation.\n\n## 📖 Learn\n\n- **Playbooks** — a human-readable, YAML-formatted program that describes automation.\n- **Plays** — an ordered group of tasks focused on a set of target hosts.\n- **Tasks** — a single unit of work applied to a managed node.\n- **Modules** — small, standalone scripts that perform work. Common categories:\n  1. **System** — manage users, services, and system state.\n  2. **Package** — install/remove software (`ansible.builtin.apt`, `ansible.builtin.yum`, `community.general.apk`).\n  3. **Files** — create, update, and read files.\n  4. **Cloud** — provision and configure AWS / GCP services.\n- **`become`** — escalate privileges to run a task as root.\n- **`name`** — human-readable description shown in playbook output.\n- **YAML indentation** — spaces (never tabs) define the parent/child relationship.\n\n## ✅ TODO\n\n### 1. Create `site.yml`\n\n```yaml\n---\n- name: Deploy Nginx Website on Alpine Linux\n  hosts: alpine\n  become: true\n\n  tasks:\n    - name: Install Nginx package\n      community.general.apk:\n        name: nginx\n        state: present\n        update_cache: true\n\n    - name: Ensure custom web root directory exists\n      ansible.builtin.file:\n        path: /var/www/html\n        state: directory\n        mode: '0755'\n        owner: nginx\n        group: nginx\n\n    - name: Copy website HTML file to the custom web root\n      ansible.builtin.copy:\n        src: index.html\n        dest: /var/www/html/index.html\n        mode: '0644'\n        owner: nginx\n        group: nginx\n\n    - name: Copy custom Nginx configuration file\n      ansible.builtin.copy:\n        src: nginx.conf\n        dest: /etc/nginx/nginx.conf\n        mode: '0644'\n        owner: root\n        group: root\n      notify: Restart Nginx\n\n    - name: Start and enable Nginx service\n      ansible.builtin.service:\n        name: nginx\n        state: started\n        enabled: true\n\n  handlers:\n    - name: Restart Nginx\n      ansible.builtin.service:\n        name: nginx\n        state: restarted\n```\n\n### 2. Run the playbook\n\n```bash\n$ ansible-playbook install.yaml -i host.ini -l alpine\n\nPLAY [Install Nginx on alpine linux] *******************************************\n\nTASK [Gathering Facts] *********************************************************\nok: [192.168.122.92]\nok: [192.168.122.153]\n\nTASK [Install Nginx] ***********************************************************\nok: [192.168.122.92]\nok: [192.168.122.153]\n\nPLAY RECAP *********************************************************************\n192.168.122.153 : ok=2 changed=0 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0\n192.168.122.92  : ok=2 changed=0 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0\n```\n\n### 3. Install a package\n\n```yaml\n---\n- name: Install Nginx on alpine linux\n  hosts: alpine\n  become: true\n\n  tasks:\n    - name: Install Nginx\n      community.general.apk:\n        name: nginx\n        state: present\n        update_cache: true\n```\n\n### 4. Create a directory\n\n```yaml\n---\n- name: Create directory using ansible\n  hosts: alpine\n  become: true\n\n  tasks:\n    - name: Create directory\n      ansible.builtin.file:\n        path: /root/my/\n        state: directory\n        mode: '0755'\n        owner: root\n        group: root\n```\n\n### 5. Create a file\n\n```yaml\n---\n- name: Create file using ansible\n  hosts: alpine\n  become: true\n\n  tasks:\n    - name: Write file content\n      ansible.builtin.copy:\n        dest: /root/my.txt\n        content: File_creation by ansible\n        mode: '0644'\n        owner: root\n        group: root\n```\n\n### 6. Start a service\n\n```yaml\n---\n- name: Start service on alpine\n  hosts: alpine\n  become: true\n\n  tasks:\n    - name: Start nginx\n      ansible.builtin.service:\n        name: nginx\n        state: started\n```\n\n### 7. Check the result\n\n- [ ] Browsed to `http://SERVER-IP` and confirmed the page loads.\n\n## 🏆 Day 2 Challenge\n\nAutomate this full flow:\n\n```text\nInstall nginx\n       ↓\nStart nginx\n       ↓\nEnable nginx at boot\n       ↓\nVerify nginx\n```\n\nThen visit:\n\n```text\nhttp://SERVER-IP\n```\n\n---\n\n⬅️ [Day 1 — Setup and Lab](day-01-setup-and-lab.md) | ➡️ [Day 3 — Variables and Facts](day-03-variables-and-facts.md)\n",
+    "file": "ansible/day-02-first-playbook.md"
+  },
+  {
     "title": "Day 1 — Install Ansible and Build Your Lab",
     "slug": "day-01-setup-and-lab",
     "description": "Understand what Ansible does and get your first successful connection to a managed node.",
@@ -16,20 +477,24 @@
     "featured": false,
     "published": true,
     "author": "Keyan",
-    "readingTime": "5 min read",
+    "day": 1,
+    "series": "7-Day Ansible Challenge",
+    "difficulty": "Beginner",
+    "time": "1–2 hours",
+    "readingTime": "3 min read",
     "headings": [
       {
-        "id": "goal",
+        "id": "-goal",
         "text": "🎯 Goal",
         "level": 2
       },
       {
-        "id": "learn",
+        "id": "-learn",
         "text": "📖 Learn",
         "level": 2
       },
       {
-        "id": "todo",
+        "id": "-todo",
         "text": "✅ TODO",
         "level": 2
       },
@@ -65,7 +530,7 @@
       },
       {
         "id": "7-run-ansible-ping",
-        "text": "7. Run ansible ping",
+        "text": "7. Run `ansible ping`",
         "level": 3
       },
       {
@@ -74,454 +539,17 @@
         "level": 3
       },
       {
-        "id": "commands-to-practice",
+        "id": "-commands-to-practice",
         "text": "🧪 Commands to practice",
         "level": 2
       },
       {
-        "id": "day-1-challenge",
+        "id": "-day-1-challenge",
         "text": "🏆 Day 1 Challenge",
         "level": 2
       }
     ],
-    "content": "\n# 🚀 Day 1 — Install Ansible and Build Your Lab\n\n## 🎯 Goal\n\nUnderstand what Ansible does and get your **first successful connection** to a managed node.\n\n## 📖 Learn\n\n- **Ansible** — an open-source, agentless automation tool used for IT configuration management.\n- **Control node** — the machine where Ansible is installed and from which you run playbooks.\n- **Managed node** — a remote machine that Ansible controls and configures.\n- **SSH** — the secure shell service Ansible uses to reach managed nodes.\n- **Inventory** — a file listing managed nodes with their connection details (group, user, Python path, become password).\n- **Ad-hoc commands** — one-off commands for quick tasks or fact gathering.\n- **YAML** — the human-readable markup language used for playbooks.\n- **`ansible`** — the main CLI. Key features: agentless, simple syntax, idempotent.\n- **`ansible-playbook`** — runs a YAML file containing a series of tasks against managed nodes.\n\n## ✅ TODO\n\n### 1. Install Ansible\n\n```bash\nsudo apt update\nsudo apt install software-properties-common -y\nsudo apt-add-repository --yes --update ppa:ansible/ansible\nsudo apt install ansible\n```\n\nAlternatives:\n\n```bash\npip install ansible\n```\n\n```bash\nsudo dnf install epel-release -y\nsudo dnf install ansible -y\n```\n\n### 2. Check the version\n\n```bash\n$ ansible --version\nansible [core 2.21.3]\n  config file = /etc/ansible/ansible.cfg\n  configured module search path = ['/home/keyan/.ansible/plugins/modules', '/usr/share/ansible/plugins/modules']\n  ansible python module location = /usr/lib/python3/dist-packages/ansible\n  ansible collection location = /home/keyan/.ansible/collections:/usr/share/ansible/collections\n  executable location = /usr/bin/ansible\n  python version = 3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] (/usr/bin/python3)\n  jinja version = 3.1.2\n  pyyaml version = 6.0.1 (with libyaml v0.2.5)\n```\n\n### 3. Create a project directory\n\n```bash\nmkdir -p challenge/ansible/day-1\ncd challenge/ansible/day-1\n```\n\n### 4. Create an inventory file\n\n```bash\nnano host.ini\n```\n\n```ini\n[alpine]\n192.168.122.92 ansible_user=root\n192.168.122.153 ansible_user=root\n\n[alpine:vars]\nansible_python_interpreter=/usr/bin/python\nansible_become_password=alone\n\n[debian]\n192.168.122.82 ansible_user=keyan\n192.168.122.18 ansible_user=keyan\n\n[debian:vars]\nansible_python_interpreter=/usr/bin/python3\nansible_become=true\nansible_become_password=12345\n```\n\n### 5. Set up password-less SSH\n\n```bash\nssh-keygen\nssh-copy-id username@192.168.122.82\n```\n\n### 6. Test SSH\n\n```bash\n$ ssh root@192.168.122.92\nWelcome to Alpine!\n\nalpine:~#\n```\n\n### 7. Run `ansible ping`\n\n```bash\n$ ansible debian -m ping -i host.ini\n192.168.122.18 | SUCCESS => {\n    \"changed\": false,\n    \"ping\": \"pong\"\n}\n192.168.122.82 | SUCCESS => {\n    \"changed\": false,\n    \"ping\": \"pong\"\n}\n```\n\n### 8. Run your first ad-hoc command\n\n```bash\n$ ansible all -m ping -i host.ini\n192.168.122.82 | SUCCESS => {\n    \"changed\": false,\n    \"ping\": \"pong\"\n}\n192.168.122.18 | SUCCESS => {\n    \"changed\": false,\n    \"ping\": \"pong\"\n}\n192.168.122.92 | SUCCESS => {\n    \"changed\": false,\n    \"ping\": \"pong\"\n}\n192.168.122.153 | SUCCESS => {\n    \"changed\": false,\n    \"ping\": \"pong\"\n}\n```\n\n## 🧪 Commands to practice\n\n```bash\nansible --version\n\nmkdir ansible-7day\ncd ansible-7day\n\nmkdir inventory playbooks\n```\n\nExpected layout:\n\n```text\nansible-7day/\n├── inventory/\n├── playbooks/\n└── ansible.cfg\n```\n\nMinimal inventory:\n\n```ini\n[servers]\nserver1 ansible_host=192.168.1.100 ansible_user=ubuntu\n```\n\nTest it:\n\n```bash\nansible servers -m ping\n```\n\n## 🏆 Day 1 Challenge\n\nMake Ansible successfully return:\n\n```text\nserver1 | SUCCESS => {\n    \"changed\": false,\n    \"ping\": \"pong\"\n}\n```\n\n**Don't continue until this works.**\n\n",
-    "file": "day-01-setup-and-lab.md"
-  },
-  {
-    "title": "Day 2 — Your First Playbook",
-    "slug": "day-02-first-playbook",
-    "description": "Stop using ad-hoc commands and start writing reusable automation with Ansible playbooks.",
-    "date": "2026-09-02",
-    "updated": "2026-09-02",
-    "category": "Ansible",
-    "tags": [
-      "Ansible",
-      "Playbooks",
-      "DevOps",
-      "Modules"
-    ],
-    "featured": false,
-    "published": true,
-    "author": "Keyan",
-    "readingTime": "5 min read",
-    "headings": [
-      {
-        "id": "goal",
-        "text": "🎯 Goal",
-        "level": 2
-      },
-      {
-        "id": "learn",
-        "text": "📖 Learn",
-        "level": 2
-      },
-      {
-        "id": "todo",
-        "text": "✅ TODO",
-        "level": 2
-      },
-      {
-        "id": "1-create-siteyml",
-        "text": "1. Create site.yml",
-        "level": 3
-      },
-      {
-        "id": "2-run-the-playbook",
-        "text": "2. Run the playbook",
-        "level": 3
-      },
-      {
-        "id": "3-install-a-package",
-        "text": "3. Install a package",
-        "level": 3
-      },
-      {
-        "id": "4-create-a-directory",
-        "text": "4. Create a directory",
-        "level": 3
-      },
-      {
-        "id": "5-create-a-file",
-        "text": "5. Create a file",
-        "level": 3
-      },
-      {
-        "id": "6-start-a-service",
-        "text": "6. Start a service",
-        "level": 3
-      },
-      {
-        "id": "7-check-the-result",
-        "text": "7. Check the result",
-        "level": 3
-      },
-      {
-        "id": "day-2-challenge",
-        "text": "🏆 Day 2 Challenge",
-        "level": 2
-      }
-    ],
-    "content": "\n# 📅 Day 2 — Your First Playbook\n\n## 🎯 Goal\n\nStop using ad-hoc commands and start writing reusable automation.\n\n## 📖 Learn\n\n- **Playbooks** — a human-readable, YAML-formatted program that describes automation.\n- **Plays** — an ordered group of tasks focused on a set of target hosts.\n- **Tasks** — a single unit of work applied to a managed node.\n- **Modules** — small, standalone scripts that perform work. Common categories:\n  1. **System** — manage users, services, and system state.\n  2. **Package** — install/remove software (`ansible.builtin.apt`, `ansible.builtin.yum`, `community.general.apk`).\n  3. **Files** — create, update, and read files.\n  4. **Cloud** — provision and configure AWS / GCP services.\n- **`become`** — escalate privileges to run a task as root.\n- **`name`** — human-readable description shown in playbook output.\n- **YAML indentation** — spaces (never tabs) define the parent/child relationship.\n\n## ✅ TODO\n\n### 1. Create `site.yml`\n\n```yaml\n---\n- name: Deploy Nginx Website on Alpine Linux\n  hosts: alpine\n  become: true\n\n  tasks:\n    - name: Install Nginx package\n      community.general.apk:\n        name: nginx\n        state: present\n        update_cache: true\n\n    - name: Ensure custom web root directory exists\n      ansible.builtin.file:\n        path: /var/www/html\n        state: directory\n        mode: '0755'\n        owner: nginx\n        group: nginx\n\n    - name: Copy website HTML file to the custom web root\n      ansible.builtin.copy:\n        src: index.html\n        dest: /var/www/html/index.html\n        mode: '0644'\n        owner: nginx\n        group: nginx\n\n    - name: Copy custom Nginx configuration file\n      ansible.builtin.copy:\n        src: nginx.conf\n        dest: /etc/nginx/nginx.conf\n        mode: '0644'\n        owner: root\n        group: root\n      notify: Restart Nginx\n\n    - name: Start and enable Nginx service\n      ansible.builtin.service:\n        name: nginx\n        state: started\n        enabled: true\n\n  handlers:\n    - name: Restart Nginx\n      ansible.builtin.service:\n        name: nginx\n        state: restarted\n```\n\n### 2. Run the playbook\n\n```bash\n$ ansible-playbook install.yaml -i host.ini -l alpine\n\nPLAY [Install Nginx on alpine linux] *******************************************\n\nTASK [Gathering Facts] *********************************************************\nok: [192.168.122.92]\nok: [192.168.122.153]\n\nTASK [Install Nginx] ***********************************************************\nok: [192.168.122.92]\nok: [192.168.122.153]\n\nPLAY RECAP *****************************************************************----\n192.168.122.153 : ok=2 changed=0 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0\n192.168.122.92  : ok=2 changed=0 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0\n```\n\n### 3. Install a package\n\n```yaml\n---\n- name: Install Nginx on alpine linux\n  hosts: alpine\n  become: true\n\n  tasks:\n    - name: Install Nginx\n      community.general.apk:\n        name: nginx\n        state: present\n        update_cache: true\n```\n\n### 4. Create a directory\n\n```yaml\n---\n- name: Create directory using ansible\n  hosts: alpine\n  become: true\n\n  tasks:\n    - name: Create directory\n      ansible.builtin.file:\n        path: /root/my/\n        state: directory\n        mode: '0755'\n        owner: root\n        group: root\n```\n\n### 5. Create a file\n\n```yaml\n---\n- name: Create file using ansible\n  hosts: alpine\n  become: true\n\n  tasks:\n    - name: Write file content\n      ansible.builtin.copy:\n        dest: /root/my.txt\n        content: File_creation by ansible\n        mode: '0644'\n        owner: root\n        group: root\n```\n\n### 6. Start a service\n\n```yaml\n---\n- name: Start service on alpine\n  hosts: alpine\n  become: true\n\n  tasks:\n    - name: Start nginx\n      ansible.builtin.service:\n        name: nginx\n        state: started\n```\n\n### 7. Check the result\n\n- [ ] Browsed to `http://SERVER-IP` and confirmed the page loads.\n\n## 🏆 Day 2 Challenge\n\nAutomate this full flow:\n\n```text\nInstall nginx\n       ↓\nStart nginx\n       ↓\nEnable nginx at boot\n       ↓\nVerify nginx\n```\n\nThen visit:\n\n```text\nhttp://SERVER-IP\n```\n\n",
-    "file": "day-02-first-playbook.md"
-  },
-  {
-    "title": "Day 3 — Variables and Facts",
-    "slug": "day-03-variables-and-facts",
-    "description": "Make your playbooks reusable instead of hard-coding values everywhere.",
-    "date": "2026-09-03",
-    "updated": "2026-09-03",
-    "category": "Ansible",
-    "tags": [
-      "Ansible",
-      "Variables",
-      "Facts",
-      "Automation"
-    ],
-    "featured": false,
-    "published": true,
-    "author": "Keyan",
-    "readingTime": "5 min read",
-    "headings": [
-      {
-        "id": "goal",
-        "text": "🎯 Goal",
-        "level": 2
-      },
-      {
-        "id": "learn",
-        "text": "📖 Learn",
-        "level": 2
-      },
-      {
-        "id": "todo",
-        "text": "✅ TODO",
-        "level": 2
-      },
-      {
-        "id": "1-create-a-variable-for-the-package-name",
-        "text": "1. Create a variable for the package name",
-        "level": 3
-      },
-      {
-        "id": "2-create-a-variable-for-the-application-name",
-        "text": "2. Create a variable for the application name",
-        "level": 3
-      },
-      {
-        "id": "3-use-variable-syntax",
-        "text": "3. Use {{ variable }} syntax",
-        "level": 3
-      },
-      {
-        "id": "4-display-server-information",
-        "text": "4. Display server information",
-        "level": 3
-      },
-      {
-        "id": "5-register-command-output",
-        "text": "5. Register command output",
-        "level": 3
-      },
-      {
-        "id": "6-print-the-output",
-        "text": "6. Print the output",
-        "level": 3
-      },
-      {
-        "id": "quick-reference",
-        "text": "Quick reference",
-        "level": 3
-      },
-      {
-        "id": "day-3-challenge",
-        "text": "🏆 Day 3 Challenge",
-        "level": 2
-      }
-    ],
-    "content": "\n# 📅 Day 3 — Variables + Facts\n\n## 🎯 Goal\n\nMake your playbooks reusable instead of hard-coding values everywhere.\n\n## 📖 Learn\n\n- **Variables** — key/value pairs that make playbooks scalable, reusable, and environment-aware.\n  - **Allowed characters:** letters, numbers, and underscores only.\n  - **Starting character:** must start with a letter or underscore, never a number.\n  - **Reserved keywords:** Ansible and Python reserved words are not allowed.\n- **`vars`** — inline variable declaration inside a play.\n- **`vars_files`** — load variables from a separate YAML file.\n- **Ansible facts** — auto-discovered information about the managed system (`gather_facts: false` disables collection).\n- **`register`** — store the result of a task in a variable.\n- **`debug`** — print variables and messages to make debugging easier.\n\n## ✅ TODO\n\n### 1. Create a variable for the package name\n\n```yaml\n---\n- name: Use variables in ansible\n  hosts: alpine\n  become: true\n  vars:\n    web_use: apache2\n    use_docker: docker\n\n  tasks:\n    - name: Print the variable values\n      ansible.builtin.debug:\n        msg: \"Installing {{ web_use }} and {{ use_docker }}\"\n\n    - name: Install apache2\n      community.general.apk:\n        name: \"{{ web_use }}\"\n        state: present\n        update_cache: true\n\n    - name: Install docker\n      community.general.apk:\n        name: \"{{ use_docker }}\"\n        state: present\n        update_cache: true\n```\n\n### 2. Create a variable for the application name\n\nSame `vars:` block as above — move it to `vars_files: app.yml` once it grows.\n\n### 3. Use `{{ variable }}` syntax\n\n```yaml\n---\n- name: Use variables in ansible\n  hosts: alpine\n  become: true\n  vars:\n    web_use: apache2\n    use_docker: docker\n\n  tasks:\n    - name: Print the variable values\n      ansible.builtin.debug:\n        msg: \"Installing {{ web_use }} and {{ use_docker }}\"\n```\n\n### 4. Display server information\n\nAd-hoc fact gathering:\n\n```bash\n$ ansible alpine -i host.ini -m ansible.builtin.setup\n```\n\nPlaybook:\n\n```yaml\n---\n- name: Display Server Information\n  hosts: all\n  gather_facts: true\n  tasks:\n    - name: Print key system information\n      ansible.builtin.debug:\n        msg:\n          - \"Hostname:      {{ ansible_facts['hostname'] }}\"\n          - \"Operating System: {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}\"\n          - \"Kernel Version:   {{ ansible_facts['kernel'] }}\"\n          - \"Total RAM:       {{ ansible_facts['memtotal_mb'] }} MB\"\n          - \"vCPUs:           {{ ansible_facts['processor_vcpus'] }}\"\n          - \"Primary IP:      {{ ansible_facts['default_ipv4']['address'] | default('No IP') }}\"\n```\n\nOutput:\n\n```bash\n$ ansible-playbook sys.yaml -i host.ini -l alpine\n\nTASK [Print key system information] *********************************-----------\nok: [192.168.122.92] => {\n    \"msg\": [\n        \"Hostname:      alpine\",\n        \"Operating System: Alpine 3.24.1\",\n        \"Kernel Version:   6.18.44-0-lts\",\n        \"Total RAM:       738 MB\",\n        \"vCPUs:           1\",\n        \"Primary IP:      192.168.122.92\"\n    ]\n}\n```\n\n### 5. Register command output\n\n```yaml\n---\n- name: Capture and print command output\n  hosts: alpine\n  become: true\n\n  tasks:\n    - name: Run a shell command\n      ansible.builtin.command: uname -a\n      register: command_output\n\n    - name: Print the full captured object\n      ansible.builtin.debug:\n        var: command_output\n```\n\n### 6. Print the output\n\n```bash\n$ ansible-playbook output.yaml -i host.ini -l alpine\n\nTASK [Print the full captured object] ******************************************\nok: [192.168.122.92] => {\n    \"command_output\": {\n        \"changed\": true,\n        \"cmd\": [\"uname\", \"-a\"],\n        \"rc\": 0,\n        \"stdout\": \"Linux alpine 6.18.44-0-lts ... i686 Linux\",\n        \"stdout_lines\": [\n            \"Linux alpine 6.18.44-0-lts ... i686 Linux\"\n        ]\n    }\n}\n```\n\n### Quick reference\n\n```yaml\nvars:\n  web_package: nginx\n  web_service: nginx\n```\n\n```yaml\n- name: Install web server\n  ansible.builtin.apt:\n    name: \"{{ web_package }}\"\n    state: present\n```\n\n```yaml\n- name: Show OS information\n  ansible.builtin.debug:\n    var: ansible_distribution\n```\n\n## 🏆 Day 3 Challenge\n\nCreate a playbook that prints:\n\n```text\nHostname: ...\nOS: ...\nVersion: ...\nArchitecture: ...\nIP Address: ...\n```\n\n",
-    "file": "day-03-variables-and-facts.md"
-  },
-  {
-    "title": "Day 4 — Templates (Jinja2)",
-    "slug": "day-04-templates",
-    "description": "Generate dynamic configuration and web pages with Jinja2 templates instead of static files.",
-    "date": "2026-09-04",
-    "updated": "2026-09-04",
-    "category": "Ansible",
-    "tags": [
-      "Ansible",
-      "Jinja2",
-      "Templates",
-      "Automation"
-    ],
-    "featured": false,
-    "published": true,
-    "author": "Keyan",
-    "readingTime": "5 min read",
-    "headings": [
-      {
-        "id": "goal",
-        "text": "🎯 Goal",
-        "level": 2
-      },
-      {
-        "id": "learn",
-        "text": "📖 Learn",
-        "level": 2
-      },
-      {
-        "id": "todo",
-        "text": "✅ TODO",
-        "level": 2
-      },
-      {
-        "id": "1-create-the-project-structure",
-        "text": "1. Create the project structure",
-        "level": 3
-      },
-      {
-        "id": "2-create-the-template",
-        "text": "2. Create the template",
-        "level": 3
-      },
-      {
-        "id": "3-deploy-it-with-a-playbook",
-        "text": "3. Deploy it with a playbook",
-        "level": 3
-      },
-      {
-        "id": "4-run-it",
-        "text": "4. Run it",
-        "level": 3
-      },
-      {
-        "id": "5-verify",
-        "text": "5. Verify",
-        "level": 3
-      },
-      {
-        "id": "extra-practice",
-        "text": "💡 Extra practice",
-        "level": 3
-      },
-      {
-        "id": "day-4-challenge",
-        "text": "🏆 Day 4 Challenge",
-        "level": 2
-      }
-    ],
-    "content": "\n# 📅 Day 4 — Templates with Jinja2\n\n## 🎯 Goal\n\nGenerate dynamic configuration and web pages with Jinja2 templates instead of static files.\n\n## 📖 Learn\n\n- **Templates** — Jinja2 files (`.j2`) rendered on the control node and copied to the managed node.\n- **`ansible.builtin.template`** — the module that renders and deploys a template.\n- **Facts inside templates** — variables such as `ansible_hostname`, `ansible_default_ipv4.address`, and `ansible_distribution` are available automatically.\n- **Idempotency** — the template module only reports `changed` when the rendered file differs from what's already on the host.\n\n## ✅ TODO\n\n### 1. Create the project structure\n\n```text\nansible-7day/\n├── inventory/\n│   └── hosts.ini\n├── playbooks/\n│   └── site.yml\n├── templates/\n│   └── index.html.j2\n└── ansible.cfg\n```\n\n### 2. Create the template\n\n`templates/index.html.j2`\n\n```html\n<html>\n<body>\n    <h1>Hello {{ ansible_hostname }}</h1>\n    <p>Managed by Ansible</p>\n</body>\n</html>\n```\n\n### 3. Deploy it with a playbook\n\n`playbooks/site.yml`\n\n```yaml\n---\n- name: Deploy website\n  hosts: servers\n  become: true\n  gather_facts: true\n\n  tasks:\n    - name: Deploy website from template\n      ansible.builtin.template:\n        src: ../templates/index.html.j2\n        dest: /var/www/html/index.html\n        mode: '0644'\n```\n\n### 4. Run it\n\n```bash\nansible-playbook -i inventory/hosts.ini playbooks/site.yml\n```\n\n### 5. Verify\n\n```bash\ncurl http://SERVER-IP\n```\n\nYou should see the hostname of the target server rendered into the page.\n\n### 💡 Extra practice\n\n- Add `ansible_distribution` and `ansible_default_ipv4.address` to the template.\n- Use a `default()` filter so the template never fails when a fact is missing:\n\n```html\n<p>IP: {{ ansible_default_ipv4.address | default('No IP') }}</p>\n```\n\n- Template an `nginx.conf` instead of an HTML page and trigger a handler on change.\n\n## 🏆 Day 4 Challenge\n\nBuild a webpage that automatically displays:\n\n```text\nWelcome to my server\n\nHostname: server1\nOperating System: Ubuntu\nManaged by: Ansible\n```\n\n",
-    "file": "day-04-templates.md"
-  },
-  {
-    "title": "Day 5 — Handlers, Loops and Conditions",
-    "slug": "day-05-loops-conditions-handlers",
-    "description": "Make your automation smarter: repeat work with loops, branch with conditions, and react to change with handlers.",
-    "date": "2026-09-05",
-    "updated": "2026-09-05",
-    "category": "Ansible",
-    "tags": [
-      "Ansible",
-      "Loops",
-      "Handlers",
-      "Conditions"
-    ],
-    "featured": false,
-    "published": true,
-    "author": "Keyan",
-    "readingTime": "5 min read",
-    "headings": [
-      {
-        "id": "goal",
-        "text": "🎯 Goal",
-        "level": 2
-      },
-      {
-        "id": "learn",
-        "text": "📖 Learn",
-        "level": 2
-      },
-      {
-        "id": "todo",
-        "text": "✅ TODO",
-        "level": 2
-      },
-      {
-        "id": "1-install-multiple-packages-with-a-loop",
-        "text": "1. Install multiple packages with a loop",
-        "level": 3
-      },
-      {
-        "id": "2-create-multiple-directories",
-        "text": "2. Create multiple directories",
-        "level": 3
-      },
-      {
-        "id": "3-use-when",
-        "text": "3. Use when",
-        "level": 3
-      },
-      {
-        "id": "4-create-a-handler",
-        "text": "4. Create a handler",
-        "level": 3
-      },
-      {
-        "id": "5-restart-nginx-automatically-when-configuration-changes",
-        "text": "5. Restart nginx automatically when configuration changes",
-        "level": 3
-      },
-      {
-        "id": "quick-reference",
-        "text": "Quick reference",
-        "level": 3
-      },
-      {
-        "id": "day-5-challenge",
-        "text": "🏆 Day 5 Challenge",
-        "level": 2
-      }
-    ],
-    "content": "\n# 📅 Day 5 — Handlers + Loops + Conditions\n\n## 🎯 Goal\n\nMake your automation smarter: repeat work with loops, branch with conditions, and react to change with handlers.\n\n## 📖 Learn\n\n- **Loops** — run one task many times with different values (`loop:`).\n- **Conditions** — run a task only when an expression is true (`when:`).\n- **Handlers** — special tasks that run only when a notifying task reports `changed`.\n- **`when`** — the conditional keyword; behaves like an `if` statement.\n- **`notify`** — triggers a handler after a task changes something.\n\n## ✅ TODO\n\n### 1. Install multiple packages with a loop\n\n```yaml\n---\n- name: Install tasks using loop\n  hosts: alpine\n  become: true\n\n  tasks:\n    - name: Install system packages\n      community.general.apk:\n        name: \"{{ item }}\"\n        state: present\n        update_cache: true\n      loop:\n        - vim\n        - tmux\n```\n\n### 2. Create multiple directories\n\n```yaml\n---\n- name: Configure directories on target hosts\n  hosts: all\n  become: true\n\n  tasks:\n    - name: Create multiple standard directories\n      ansible.builtin.file:\n        path: \"/var/www/{{ item }}\"\n        state: directory\n        owner: nginx\n        group: nginx\n        mode: '0755'\n      loop:\n        - html\n        - assets\n        - uploads\n```\n\nRun and observe the per-item output:\n\n```bash\n$ ansible-playbook dir.yaml -i host.ini -l alpine\n\nTASK [Create multiple standard directories] *********************************___\nok: [192.168.122.92] => (item=html)\nchanged: [192.168.122.92] => (item=assets)\nchanged: [192.168.122.92] => (item=uploads)\n```\n\n### 3. Use `when`\n\n```yaml\n---\n- name: Use when keyword\n  hosts: alpine\n  become: true\n\n  tasks:\n    - name: Install specialized tools\n      community.general.apk:\n        name: htop\n        state: present\n      when: install_debug_tools | default(false) | bool\n```\n\n### 4. Create a handler\n\n```yaml\n---\n- name: Demo for an ansible handler\n  hosts: alpine\n  become: true\n\n  tasks:\n    - name: Copy the nginx conf file\n      ansible.builtin.copy:\n        src: nginx.conf\n        dest: /etc/nginx/nginx.conf\n        owner: root\n        group: root\n        mode: '0644'\n      notify: Restart the nginx service   # case-sensitive!\n\n  handlers:\n    - name: Restart the nginx service\n      ansible.builtin.service:\n        name: nginx\n        state: restarted\n```\n\n### 5. Restart nginx automatically when configuration changes\n\n```yaml\n---\n- name: Restart nginx on alpine linux\n  hosts: alpine\n  become: true\n\n  tasks:\n    - name: Service restart\n      ansible.builtin.service:\n        name: nginx\n        state: restarted\n```\n\n> Handlers only fire when the notifying task reports `changed`. Run the playbook twice — the second run should show `changed=0` and the handler should not execute.\n\n### Quick reference\n\n```yaml\n- name: Install packages\n  ansible.builtin.apt:\n    name: \"{{ item }}\"\n    state: present\n  loop:\n    - nginx\n    - curl\n    - git\n```\n\n```yaml\nhandlers:\n  - name: Restart nginx\n    ansible.builtin.service:\n      name: nginx\n      state: restarted\n```\n\n```yaml\nnotify: Restart nginx\n```\n\n## 🏆 Day 5 Challenge\n\nCreate automation that:\n\n```text\nInstall nginx\n    ↓\nDeploy configuration\n    ↓\nConfiguration changed?\n    ↓\nYES → Restart nginx\nNO  → Do nothing\n```\n\nThis is an important Ansible concept:\n\n> **Idempotency** — running your playbook repeatedly should not unnecessarily change the system.\n\n",
-    "file": "day-05-loops-conditions-handlers.md"
-  },
-  {
-    "title": "Day 6 — Roles",
-    "slug": "day-06-roles",
-    "description": "Learn how professional Ansible projects are organised — break large playbooks into small, reusable roles.",
-    "date": "2026-09-06",
-    "updated": "2026-09-06",
-    "category": "Ansible",
-    "tags": [
-      "Ansible",
-      "Roles",
-      "DevOps",
-      "Automation"
-    ],
-    "featured": false,
-    "published": true,
-    "author": "Keyan",
-    "readingTime": "5 min read",
-    "headings": [
-      {
-        "id": "goal",
-        "text": "🎯 Goal",
-        "level": 2
-      },
-      {
-        "id": "learn",
-        "text": "📖 Learn",
-        "level": 2
-      },
-      {
-        "id": "todo",
-        "text": "✅ TODO",
-        "level": 2
-      },
-      {
-        "id": "1-create-an-nginx-role",
-        "text": "1. Create an nginx role",
-        "level": 3
-      },
-      {
-        "id": "2-move-tasks-into-the-role",
-        "text": "2. Move tasks into the role",
-        "level": 3
-      },
-      {
-        "id": "3-move-templates-into-the-role",
-        "text": "3. Move templates into the role",
-        "level": 3
-      },
-      {
-        "id": "4-move-handlers-into-the-role",
-        "text": "4. Move handlers into the role",
-        "level": 3
-      },
-      {
-        "id": "5-run-the-role-from-siteyml",
-        "text": "5. Run the role from site.yml",
-        "level": 3
-      },
-      {
-        "id": "day-6-challenge",
-        "text": "🏆 Day 6 Challenge",
-        "level": 2
-      }
-    ],
-    "content": "\n# 📅 Day 6 — Roles\n\n## 🎯 Goal\n\nLearn how professional Ansible projects are organised — break large playbooks into small, reusable roles.\n\n## 📖 Learn\n\n- **Roles** — a standard directory structure that packages tasks, handlers, templates, files, defaults, and vars for reuse.\n- **`tasks`** — the individual units of work executed on managed nodes.\n- **`handlers`** — tasks triggered by `notify` when another task changes something.\n- **`templates`** — Jinja2 files for customisable configuration, combined with loops and conditions.\n- **`defaults`** — lowest-priority role variables, easy to override.\n- **`vars`** — higher-priority role variables.\n- **`files`** — static files copied to managed nodes.\n\n## ✅ TODO\n\n### 1. Create an nginx role\n\n```bash\nmkdir -p roles/nginx/{tasks,handlers,templates,files,defaults,vars}\n```\n\nStructure:\n\n```text\nansible-7day/\n├── inventory/\n│   └── hosts.ini\n├── playbooks/\n│   └── site.yml\n├── roles/\n│   └── nginx/\n│       ├── tasks/\n│       │   └── main.yml\n│       ├── handlers/\n│       │   └── main.yml\n│       ├── templates/\n│       │   └── nginx.conf\n│       ├── files/\n│       ├── defaults/\n│       │   └── main.yml\n│       └── vars/\n│           └── main.yml\n└── ansible.cfg\n```\n\n### 2. Move tasks into the role\n\n`roles/nginx/tasks/main.yml`\n\n```yaml\n---\n- name: Install Nginx package\n  community.general.apk:\n    name: nginx\n    state: present\n    update_cache: true\n\n- name: Deploy Nginx configuration from template\n  ansible.builtin.template:\n    src: nginx.conf\n    dest: /etc/nginx/nginx.conf\n    owner: root\n    group: root\n    mode: '0644'\n  notify: Restart Nginx\n\n- name: Start and enable Nginx service\n  ansible.builtin.service:\n    name: nginx\n    state: started\n    enabled: true\n```\n\n### 3. Move templates into the role\n\n`roles/nginx/templates/nginx.conf` — your Jinja2-enabled nginx configuration.\n\n### 4. Move handlers into the role\n\n`roles/nginx/handlers/main.yml`\n\n```yaml\n---\n- name: Restart Nginx\n  ansible.builtin.service:\n    name: nginx\n    state: restarted\n```\n\n### 5. Run the role from `site.yml`\n\n```yaml\n---\n- name: Configure alpine web servers\n  hosts: alpine\n  become: true\n  roles:\n    - nginx\n```\n\n```bash\n$ ansible-playbook site.yml -i host.ini\n\nPLAY [alpine] ******************************************************************\n\nTASK [Gathering Facts] *********************************************************\nok: [192.168.122.153]\nok: [192.168.122.92]\n\nTASK [nginx : Install Nginx package] *********************************----------\nok: [192.168.122.153]\nok: [192.168.122.92]\n\nTASK [nginx : Deploy Nginx configuration from template] *****************-------\nok: [192.168.122.153]\nok: [192.168.122.92]\n\nTASK [nginx : Start and enable Nginx service] **********************************\nchanged: [192.168.122.92]\nchanged: [192.168.122.153]\n\nPLAY RECAP *****************************************************************----\n192.168.122.153 : ok=4 changed=1 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0\n192.168.122.92  : ok=4 changed=1 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0\n```\n\nFinal tree:\n\n```bash\n$ tree\n.\n├── host.ini\n├── roles\n│   └── nginx\n│       ├── handlers\n│       │   └── main.yml\n│       ├── tasks\n│       │   └── main.yml\n│       └── templates\n│           └── nginx.conf\n└── site.yml\n\n6 directories, 5 files\n```\n\nReference repo: <https://github.com/keyanskv/ansible-from-zero/tree/master/day-6>\n\n## 🏆 Day 6 Challenge\n\nYour `site.yml` should be this simple:\n\n```yaml\n---\n- name: Configure web servers\n  hosts: servers\n  become: true\n\n  roles:\n    - nginx\n```\n\nIf this works, you're starting to think like an Ansible developer. 🔥\n\n",
-    "file": "day-06-roles.md"
-  },
-  {
-    "title": "Day 7 — Final Project: Complete Automated Web Server",
-    "slug": "day-07-final-project",
-    "description": "Combine everything from Days 1–6 into a single idempotent role-driven deployment.",
-    "date": "2026-09-07",
-    "updated": "2026-09-07",
-    "category": "Ansible",
-    "tags": [
-      "Ansible",
-      "Final Project",
-      "DevOps",
-      "Web Server"
-    ],
-    "featured": true,
-    "published": true,
-    "author": "Keyan",
-    "readingTime": "5 min read",
-    "headings": [
-      {
-        "id": "build-a-complete-automated-web-server",
-        "text": "Build a Complete Automated Web Server",
-        "level": 2
-      },
-      {
-        "id": "goal",
-        "text": "🎯 Goal",
-        "level": 2
-      },
-      {
-        "id": "your-automation-should",
-        "text": "✅ Your automation should",
-        "level": 2
-      },
-      {
-        "id": "suggested-role-layout",
-        "text": "🧱 Suggested role layout",
-        "level": 2
-      },
-      {
-        "id": "run-it",
-        "text": "▶️ Run it",
-        "level": 2
-      },
-      {
-        "id": "final-architecture",
-        "text": "🖼️ Final architecture",
-        "level": 2
-      },
-      {
-        "id": "your-7-day-checklist",
-        "text": "📝 Your 7-Day Checklist",
-        "level": 2
-      },
-      {
-        "id": "make-it-a-real-challenge",
-        "text": "🎮 Make It a Real Challenge",
-        "level": 2
-      },
-      {
-        "id": "score",
-        "text": "🏅 Score",
-        "level": 2
-      },
-      {
-        "id": "best-lab-for-you",
-        "text": "💡 Best Lab for You",
-        "level": 2
-      }
-    ],
-    "content": "\n# 📅 Day 7 — 🏆 Final Project\n\n## Build a Complete Automated Web Server\n\nFrom a fresh Linux machine, run **one command**:\n\n```bash\nansible-playbook -i inventory/hosts.ini playbooks/site.yml\n```\n\n…and automatically get a working web server.\n\n## 🎯 Goal\n\nCombine everything from Days 1–6 into a single idempotent role-driven deployment.\n\n## ✅ Your automation should\n\n- [x] Connect to the server\n\n  ```bash\n  $ ansible all -m ping -i host.ini\n  192.168.122.18 | SUCCESS => {\n      \"changed\": false,\n      \"ping\": \"pong\"\n  }\n  192.168.122.82 | SUCCESS => {\n      \"changed\": false,\n      \"ping\": \"pong\"\n  }\n  ```\n\n- [ ] Update the package cache\n- [ ] Install nginx\n- [ ] Install Git\n- [ ] Install curl\n- [ ] Create the application directory\n- [ ] Deploy the HTML page\n- [ ] Configure nginx\n- [ ] Start nginx\n- [ ] Enable nginx at boot\n- [ ] Restart nginx **only** when configuration changes\n- [ ] Display server information\n- [ ] Use variables\n- [ ] Use templates\n- [ ] Use handlers\n- [ ] Use a role\n\n## 🧱 Suggested role layout\n\n```text\nansible-7day/\n├── inventory/\n│   └── hosts.ini\n├── playbooks/\n│   └── site.yml\n├── roles/\n│   └── my_app_role/\n│       ├── tasks/main.yml\n│       ├── handlers/main.yml\n│       ├── templates/index.html.j2\n│       ├── templates/nginx-site.conf.j2\n│       ├── defaults/main.yml\n│       └── vars/main.yml\n└── ansible.cfg\n```\n\n## ▶️ Run it\n\n```bash\n$ ansible-playbook site.yml -i host.ini -l debian\n\nPLAY [Deploy Nginx Application] ************************************************\n\nTASK [Gathering Facts] *********************************************************\nok: [192.168.122.18]\nok: [192.168.122.82]\n\nTASK [my_app_role : Update apt package cache] **********************************\nok: [192.168.122.18]\nok: [192.168.122.82]\n\nTASK [my_app_role : Install required packages (Nginx, Git, Curl)] **************\nok: [192.168.122.82]\nok: [192.168.122.18]\n\nTASK [my_app_role : Create application directory] ******************************\nok: [192.168.122.82]\nok: [192.168.122.18]\n\nTASK [my_app_role : Deploy application index.html page] ************************\nok: [192.168.122.82]\nok: [192.168.122.18]\n\nTASK [my_app_role : Configure Nginx site] **************************************\nok: [192.168.122.18]\nok: [192.168.122.82]\n\nTASK [my_app_role : Ensure Nginx is started and enabled at boot] ***************\nok: [192.168.122.18]\nok: [192.168.122.82]\n\nTASK [my_app_role : Display server information] ********************************\nok: [192.168.122.18] => {\n    \"msg\": [\n        \"OS Family: Debian\",\n        \"Distribution: Debian 13.6\",\n        \"IP Address: 192.168.122.18\",\n        \"Memory Total: 464 MB\"\n    ]\n}\nok: [192.168.122.82] => {\n    \"msg\": [\n        \"OS Family: Debian\",\n        \"Distribution: Debian 13.6\",\n        \"IP Address: 192.168.122.82\",\n        \"Memory Total: 464 MB\"\n    ]\n}\n\nPLAY RECAP *****************************************************************----\n192.168.122.18 : ok=8 changed=0 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0\n192.168.122.82 : ok=8 changed=0 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0\n```\n\n> Note `changed=0` — that's idempotency working correctly on a re-run.\n\n## 🖼️ Final architecture\n\n```text\n                 Ansible\n                    │\n                    ▼\n            ┌───────────────┐\n            │ Control Node  │\n            │    Laptop     │\n            └───────┬───────┘\n                    │ SSH\n                    ▼\n            ┌───────────────┐\n            │ Linux Server  │\n            │               │\n            │    Nginx      │\n            │      │        │\n            │      ▼        │\n            │   Website     │\n            └───────────────┘\n```\n\n## 📝 Your 7-Day Checklist\n\n| Day | Topic                          | Challenge           | Status |\n| --- | ------------------------------ | ------------------- | ------ |\n| 1   | Installation + SSH + Inventory | `ansible ping`      | ☑      |\n| 2   | Playbooks + Modules            | Install nginx       | ☑      |\n| 3   | Variables + Facts              | Server information  | ☑      |\n| 4   | Templates                      | Dynamic website     | ☑      |\n| 5   | Loops + Conditions + Handlers  | Smart nginx config  | ☑      |\n| 6   | Roles                          | Create nginx role   | ☑      |\n| 7   | Final Project                  | Complete web server | ☑      |\n\n---\n\n## 🎮 Make It a Real Challenge\n\nGive yourself points:\n\n- 🟢 **Easy — 10 points:** complete the day's basic TODO.\n- 🟡 **Medium — 20 points:** complete the challenge without copying a tutorial.\n- 🔴 **Hard — 30 points:** add something extra yourself.\n\n**Day 5 extra challenge:**\n\n```text\nIf Debian/Ubuntu:\n    install nginx with apt\n\nIf Alpine:\n    install nginx with apk\n```\n\n## 🏅 Score\n\n|   Score | Level                     |\n| ------: | ------------------------- |\n|    0–50 | 🌱 Ansible Beginner       |\n|  51–100 | 🛠️ Ansible Learner       |\n| 101–150 | ⚙️ Automation Builder     |\n| 151–180 | 🚀 Ansible Practitioner   |\n|    180+ | 🔥 Challenge Master       |\n\n## 💡 Best Lab for You\n\nIf you're into **Docker + Linux/network automation**, do the whole challenge in a local lab:\n\n```text\nYour Linux Laptop\n       │\n       ├── Ansible\n       │\n       ├── Docker\n       │    ├── Ubuntu Server\n       │    ├── Ubuntu Server\n       │    └── Ubuntu Server\n       │\n       └── Later:\n            ├── FRRouting\n            ├── Network automation\n            └── Switch/router lab\n```\n\nThat gives you a path from:\n\n**Linux basics → Ansible → Docker lab → server automation → network automation → FRRouting/network devices.**\n\n",
-    "file": "day-07-final-project.md"
+    "content": "\n# 🚀 Day 1 — Install Ansible and Build Your Lab\n\n## 🎯 Goal\n\nUnderstand what Ansible does and get your **first successful connection** to a managed node.\n\n## 📖 Learn\n\n- **Ansible** — an open-source, agentless automation tool used for IT configuration management.\n- **Control node** — the machine where Ansible is installed and from which you run playbooks.\n- **Managed node** — a remote machine that Ansible controls and configures.\n- **SSH** — the secure shell service Ansible uses to reach managed nodes.\n- **Inventory** — a file listing managed nodes with their connection details (group, user, Python path, become password).\n- **Ad-hoc commands** — one-off commands for quick tasks or fact gathering.\n- **YAML** — the human-readable markup language used for playbooks.\n- **`ansible`** — the main CLI. Key features: agentless, simple syntax, idempotent.\n- **`ansible-playbook`** — runs a YAML file containing a series of tasks against managed nodes.\n\n## ✅ TODO\n\n### 1. Install Ansible\n\n```bash\nsudo apt update\nsudo apt install software-properties-common -y\nsudo apt-add-repository --yes --update ppa:ansible/ansible\nsudo apt install ansible\n```\n\nAlternatives:\n\n```bash\npip install ansible\n```\n\n```bash\nsudo dnf install epel-release -y\nsudo dnf install ansible -y\n```\n\n### 2. Check the version\n\n```bash\n$ ansible --version\nansible [core 2.21.3]\n  config file = /etc/ansible/ansible.cfg\n  configured module search path = ['/home/keyan/.ansible/plugins/modules', '/usr/share/ansible/plugins/modules']\n  ansible python module location = /usr/lib/python3/dist-packages/ansible\n  ansible collection location = /home/keyan/.ansible/collections:/usr/share/ansible/collections\n  executable location = /usr/bin/ansible\n  python version = 3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] (/usr/bin/python3)\n  jinja version = 3.1.2\n  pyyaml version = 6.0.1 (with libyaml v0.2.5)\n```\n\n### 3. Create a project directory\n\n```bash\nmkdir -p challenge/ansible/day-1\ncd challenge/ansible/day-1\n```\n\n### 4. Create an inventory file\n\n```bash\nnano host.ini\n```\n\n```ini\n[alpine]\n192.168.122.92 ansible_user=root\n192.168.122.153 ansible_user=root\n\n[alpine:vars]\nansible_python_interpreter=/usr/bin/python\nansible_become_password=alone\n\n[debian]\n192.168.122.82 ansible_user=keyan\n192.168.122.18 ansible_user=keyan\n\n[debian:vars]\nansible_python_interpreter=/usr/bin/python3\nansible_become=true\nansible_become_password=12345\n```\n\n### 5. Set up password-less SSH\n\n```bash\nssh-keygen\nssh-copy-id username@192.168.122.82\n```\n\n### 6. Test SSH\n\n```bash\n$ ssh root@192.168.122.92\nWelcome to Alpine!\n\nalpine:~#\n```\n\n### 7. Run `ansible ping`\n\n```bash\n$ ansible debian -m ping -i host.ini\n192.168.122.18 | SUCCESS => {\n    \"changed\": false,\n    \"ping\": \"pong\"\n}\n192.168.122.82 | SUCCESS => {\n    \"changed\": false,\n    \"ping\": \"pong\"\n}\n```\n\n### 8. Run your first ad-hoc command\n\n```bash\n$ ansible all -m ping -i host.ini\n192.168.122.82 | SUCCESS => {\n    \"changed\": false,\n    \"ping\": \"pong\"\n}\n192.168.122.18 | SUCCESS => {\n    \"changed\": false,\n    \"ping\": \"pong\"\n}\n192.168.122.92 | SUCCESS => {\n    \"changed\": false,\n    \"ping\": \"pong\"\n}\n192.168.122.153 | SUCCESS => {\n    \"changed\": false,\n    \"ping\": \"pong\"\n}\n```\n\n## 🧪 Commands to practice\n\n```bash\nansible --version\n\nmkdir ansible-7day\ncd ansible-7day\n\nmkdir inventory playbooks\n```\n\nExpected layout:\n\n```text\nansible-7day/\n├── inventory/\n├── playbooks/\n└── ansible.cfg\n```\n\nMinimal inventory:\n\n```ini\n[servers]\nserver1 ansible_host=192.168.1.100 ansible_user=ubuntu\n```\n\nTest it:\n\n```bash\nansible servers -m ping\n```\n\n## 🏆 Day 1 Challenge\n\nMake Ansible successfully return:\n\n```text\nserver1 | SUCCESS => {\n    \"changed\": false,\n    \"ping\": \"pong\"\n}\n```\n\n**Don't continue until this works.**\n\n---\n\n⬅️ *Start of the series* | ➡️ [Day 2 — Your First Playbook](day-02-first-playbook.md)\n",
+    "file": "ansible/day-01-setup-and-lab.md"
   }
 ]

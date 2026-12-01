@@ -1,5 +1,19 @@
 ---
 title: "Day 1 — Install Ansible and Build Your Lab"
+slug: "day-01-setup-and-lab"
+description: "Understand what Ansible does and get your first successful connection to a managed node."
+date: "2026-09-01"
+updated: "2026-09-01"
+category: "Ansible"
+tags:
+  - Ansible
+  - DevOps
+  - Automation
+  - SSH
+  - Linux
+featured: false
+published: true
+author: "Keyan"
 day: 1
 series: "7-Day Ansible Challenge"
 difficulty: "Beginner"
