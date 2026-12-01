@@ -105,7 +105,7 @@ export async function logEvent(event, details = {}) {
       details,
     };
 
-    console.log("Portfolio event payload:", payload);
+    // console.log("Portfolio event payload:", payload);
 
     await fetch(LOG_ENDPOINT, {
       method: "POST",
