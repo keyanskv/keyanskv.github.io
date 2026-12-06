@@ -210,13 +210,13 @@ export default function ContactForm() {
 
       {(!FORMSPREE_ENDPOINT || FORMSPREE_ENDPOINT.includes('your_form_id')) && status !== 'error' && (
         <div className="form-notice" role="note">
-          <Info size={18} className="form-notice__icon" aria-hidden="true" />
+          {/* <Info size={18} className="form-notice__icon" aria-hidden="true" />
           <p className="form-notice__text">
             Form backend endpoint is running in preview mode. You can also send an email directly to{' '}
             <a href={`mailto:${personal.emailPrimary}`} className="form-notice__link">
               {personal.emailPrimary}
             </a>.
-          </p>
+          </p> */}
         </div>
       )}
 
