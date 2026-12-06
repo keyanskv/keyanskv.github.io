@@ -217,6 +217,9 @@ export default function ContactForm() {
               {personal.emailPrimary}
             </a>.
           </p> */}
+          <p>
+            Contact Me
+          </p>
         </div>
       )}
 
